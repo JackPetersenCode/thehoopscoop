@@ -1,0 +1,8 @@
+node_modules
+dist
+obj
+.git
+*.pem
+*.key
+*.esproj
+npm-debug.log*
