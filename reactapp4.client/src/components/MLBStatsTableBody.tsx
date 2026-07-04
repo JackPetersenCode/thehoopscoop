@@ -6,6 +6,9 @@ interface MLBStatsTableBodyProps {
     columns: Column[];
     tableData: Stats[];
     filteredBoxScores: Stats[];
+    topPad?: number;
+    bottomPad?: number;
+    startIndex?: number;
 }
 
 const positionShorthandMap: Record<string, string> = {
@@ -21,13 +24,18 @@ const positionShorthandMap: Record<string, string> = {
     "Two-Way Player": "2W"
   };
 
-const MLBStatsTableBody: React.FC<MLBStatsTableBodyProps> = React.memo(({ columns, tableData, filteredBoxScores }) => {
+const MLBStatsTableBody: React.FC<MLBStatsTableBodyProps> = React.memo(({ columns, tableData, filteredBoxScores, topPad = 0, bottomPad = 0, startIndex = 0 }) => {
 
     return (
         <tbody>
+            {topPad > 0 && (
+                <tr key="__top_spacer" aria-hidden="true">
+                    <td colSpan={columns.length} style={{ height: topPad, padding: 0, border: 0 }} />
+                </tr>
+            )}
             {tableData.map((data, index) => {
                 return (
-                    <tr key={index} className={filteredBoxScores.includes(data) ? "green" : ""}>
+                    <tr key={startIndex + index} className={filteredBoxScores.includes(data) ? "green" : ""}>
                         {columns.map(({ accessor }) => {
                             let tData;
                             const value = data[accessor];
@@ -87,6 +95,11 @@ const MLBStatsTableBody: React.FC<MLBStatsTableBodyProps> = React.memo(({ column
                     </tr>
                 );
             })}
+            {bottomPad > 0 && (
+                <tr key="__bottom_spacer" aria-hidden="true">
+                    <td colSpan={columns.length} style={{ height: bottomPad, padding: 0, border: 0 }} />
+                </tr>
+            )}
         </tbody>
     );
 });
