@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 //import TableBody from "./TableBody";
 //import TableHead from "./TableHead";
 //import tableData1 from "../data.json";
@@ -41,20 +41,46 @@ const StatsTable: React.FC<StatsTableProps> = React.memo(({ inputText, statsData
       }
     };
 
-    const filteredData = sortedData.filter((element) => {
+    const filteredData = useMemo(() => sortedData.filter((element) => {
         //if no input the return the original
         //return the item which contains the user input
         if (element.player_name) {
             return element.player_name.toString().toLowerCase().includes(inputText.toLowerCase());
         }
-    })
+        return false;
+    }), [sortedData, inputText]);
+
+    // --- Row virtualization: only render rows in view (see MLBStatsTable). ---
+    // Keeps the DOM small so browsers that scan the whole DOM (Edge) don't lock up.
+    const ROW_H = 33;          // measured uniform row height (px)
+    const CONTAINER_H = 600;   // .player-box-container max-height
+    const OVERSCAN = 10;
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const [scrollTop, setScrollTop] = useState(0);
+
+    const total = filteredData.length;
+    const startIndex = Math.max(0, Math.floor(scrollTop / ROW_H) - OVERSCAN);
+    const endIndex = Math.min(total, Math.ceil((scrollTop + CONTAINER_H) / ROW_H) + OVERSCAN);
+    const visibleRows = filteredData.slice(startIndex, endIndex);
+    const topPad = startIndex * ROW_H;
+    const bottomPad = Math.max(0, (total - endIndex) * ROW_H);
+
+    useEffect(() => {
+        if (scrollRef.current) scrollRef.current.scrollTop = 0;
+        setScrollTop(0);
+    }, [inputText, statsData, sortColumn, sortOrder]);
 
     const isInitialLoad = isFetching && statsData.length === 0;
     const showNoStats = !isFetching && statsData.length > 0 && filteredData.length === 0;
     const noStatsData = !isFetching && statsData.length === 0 && !isInitialLoad;    
 
     return (
-    	<div className="player-box-container" style={{ position: 'relative' }}>
+    	<div
+    		className="player-box-container"
+    		style={{ position: 'relative' }}
+    		ref={scrollRef}
+    		onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
+    	>
     		{isInitialLoad && (
     			<div className="initial-load">
     				<div className="spinner">Loading...</div>
@@ -75,7 +101,7 @@ const StatsTable: React.FC<StatsTableProps> = React.memo(({ inputText, statsData
     					}}
     				>
     					<StatsTableHeaders columns={columns} onSort={handleSort} />
-    					<StatsTableBody columns={columns} tableData={filteredData} filteredBoxScores={[]} />
+    					<StatsTableBody columns={columns} tableData={visibleRows} filteredBoxScores={[]} topPad={topPad} bottomPad={bottomPad} startIndex={startIndex} />
     				</table>
             
     				{isFetching && statsData.length > 0 && (

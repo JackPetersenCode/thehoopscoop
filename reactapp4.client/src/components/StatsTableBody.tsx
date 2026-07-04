@@ -4,6 +4,9 @@ interface StatsTableBodyProps {
     columns: Column[] | string[];
     tableData: Stats[] | string[];
     filteredBoxScores: Stats[];
+    topPad?: number;
+    bottomPad?: number;
+    startIndex?: number;
 }
 
 const isTableDataArray = (input: Stats[] | string[]): input is Stats[] => {
@@ -20,7 +23,7 @@ function isNumber(value: string | number): value is number {
 //    <button onClick={() => (deletePlayer(index))}>x</button>
 //</td>
 
-const StatsTableBody: React.FC<StatsTableBodyProps> = ({ columns, tableData, filteredBoxScores }) => {
+const StatsTableBody: React.FC<StatsTableBodyProps> = ({ columns, tableData, filteredBoxScores, topPad = 0, bottomPad = 0, startIndex = 0 }) => {
 
 
     if (!isTableDataArray(tableData)) {
@@ -38,9 +41,14 @@ const StatsTableBody: React.FC<StatsTableBodyProps> = ({ columns, tableData, fil
 
             return (
                 <tbody>
+                    {topPad > 0 && (
+                        <tr key="__top_spacer" aria-hidden="true">
+                            <td colSpan={columns.length} style={{ height: topPad, padding: 0, border: 0 }} />
+                        </tr>
+                    )}
                     {tableData.map((data, index) => {
                         return (
-                            <tr key={index} className={filteredBoxScores.includes(data) ? "green" : ""} >
+                            <tr key={startIndex + index} className={filteredBoxScores.includes(data) ? "green" : ""} >
                                 {columns.map(({ accessor }) => {
                                     let tData;
                                     const value = data[accessor];
@@ -73,6 +81,11 @@ const StatsTableBody: React.FC<StatsTableBodyProps> = ({ columns, tableData, fil
                             </tr>
                         );
                     })}
+                    {bottomPad > 0 && (
+                        <tr key="__bottom_spacer" aria-hidden="true">
+                            <td colSpan={columns.length} style={{ height: bottomPad, padding: 0, border: 0 }} />
+                        </tr>
+                    )}
                 </tbody>
             );
         }
