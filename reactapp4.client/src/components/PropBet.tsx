@@ -16,6 +16,7 @@ import { Player } from '../interfaces/Player';
 import { PropBetStats } from '../interfaces/PropBetStats';
 import { ShotChartsGamesData } from '../interfaces/Shot';
 import { Stats } from '../interfaces/StatsTable';
+import MarketPanel from './MarketPanel';
 
 interface PropBetProps {
     activePlayers: Player[];
@@ -95,6 +96,7 @@ const PropBet: React.FC<PropBetProps> = ({ activePlayers, roster, setRoster, use
                 </div>
             </div>
 
+            <MarketPanel sport="nba" playerNames={roster.map(p => p.full_name)} stats={propBetStats} line={overUnderLine} />
             <div className="results-flex">
                 <div className="results-flex-item">
                     {roster.length > 0 ?

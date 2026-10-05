@@ -17,6 +17,7 @@ import MLBPropBetOpponentDropDown from './MLBPropBetOpponentDropDown';
 import MLBPropBetStatsDragNDrop from './MLBPropBetStatsDragNDrop';
 import MLBPropBetOpponent from './MLBPropBetOpponent';
 import axios from 'axios';
+import MarketPanel from './MarketPanel';
 
 interface MLBPropBetProps {
     //activePlayers: MLBActivePlayer[];
@@ -142,6 +143,7 @@ const MLBPropBet: React.FC<MLBPropBetProps> = ({ roster, setRoster, usedPlayers,
                 </div>
             </div>
 
+            <MarketPanel sport="mlb" mode={hittingPitchingPropBet === "pitching" ? "pitching" : "hitting"} playerNames={roster.map(p => p.fullName)} stats={propBetStats} line={overUnderLine} />
             <div className="results-flex">
                 <div className="results-flex-item">
                     {roster.length > 0 ?

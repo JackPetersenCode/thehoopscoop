@@ -15,6 +15,7 @@ using ReactApp4.Server.Helpers;
 namespace ReactApp4.Server.Controllers
 {
     [Route("api/[controller]")]
+    [ProGate]   // Lab Pro: on only when DISCORD_CLIENT_ID is set
     [ApiController]
     public class LeagueDashLineupsController : ControllerBase
     {

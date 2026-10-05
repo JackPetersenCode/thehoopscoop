@@ -3,6 +3,8 @@ const Footer = () => {
         <div className='footer'>
             <div className='copyright'>
                 <span style={{ fontSize: 'medium' }}>&copy;</span> 2023 | JackPetersenCode
+                {' · '}<a href="/pro" style={{ color: 'inherit' }}>Lab Pro</a>
+                {' · '}<a href="https://sportsbettinglab.bet" style={{ color: 'inherit' }}>free picks, graded</a>
             </div>
         </div>
     )

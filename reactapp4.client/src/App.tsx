@@ -11,6 +11,8 @@ import SignIn from './pages/SignIn';
 import { AuthProvider } from './auth/AuthContext';
 import AdminLogin from './pages/AdminLogin';
 import RequireAuth from './auth/RequireAuth';
+import RequirePro from './auth/RequirePro';
+import Pro from './pages/Pro';
 
 
 function App() {
@@ -45,9 +47,10 @@ function App() {
             <BrowserRouter>
                 <Routes>
                   <Route path="/" element={<Layout />}>
-                    <Route path="/" element={<MLB selectedSport={"MLB"} setSelectedSport={setSelectedSport} />} />
-                    <Route path="/MLB" element={<MLB selectedSport={"MLB"} setSelectedSport={setSelectedSport} />} />
-                    <Route path="/NBA" element={<Home selectedSport={"NBA"} setSelectedSport={setSelectedSport} />} />
+                    <Route path="/" element={<RequirePro><MLB selectedSport={"MLB"} setSelectedSport={setSelectedSport} /></RequirePro>} />
+                    <Route path="/MLB" element={<RequirePro><MLB selectedSport={"MLB"} setSelectedSport={setSelectedSport} /></RequirePro>} />
+                    <Route path="/NBA" element={<RequirePro><Home selectedSport={"NBA"} setSelectedSport={setSelectedSport} /></RequirePro>} />
+                    <Route path="/pro" element={<Pro />} />
                     <Route path="/Admin" element={
                       <RequireAuth>
                         <Admin />

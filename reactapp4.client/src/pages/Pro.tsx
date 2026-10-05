@@ -1,0 +1,84 @@
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { captureTokenFromHash, currentClaims, DISCORD_INVITE, fetchProStatus, PICKS_SITE, ProStatus, setProToken } from '../auth/ProAuth';
+
+const ERRORS: Record<string, string> = {
+    not_configured: 'Discord sign-in is not switched on for this site yet.',
+    state: 'The sign-in link expired. Try again.',
+    token_exchange: 'Discord did not accept the sign-in. Try again.',
+    identify: 'Discord did not say who you are. Try again.',
+    access_denied: 'You cancelled the Discord sign-in.',
+};
+
+const FEATURES = [
+    ['Prop tool with the market\'s number', 'Hit rate for the season, the last 10 and the career, beside the fair probability from the sharp consensus and the best price across books.'],
+    ['The full stats explorer', 'NBA box, advanced, four-factors, scoring, misc and 2-5 man lineups; MLB batting and pitching with splits. Every season, filterable and sortable.'],
+    ['The scanner, every cycle', 'Every flagged +EV play at every book as it appears, with the fair probability, the play-to price and the category\'s own record. The scanner, not picks.'],
+    ['The full lists and the bots', 'Every best-price gap, every sharp move, the whole hit-rate sheet, and unlimited /fair, /parlay and /log in the Discord.'],
+];
+
+export default function Pro() {
+    const [params] = useSearchParams();
+    const [status, setStatus] = useState<ProStatus | null>(null);
+    const [claims, setClaims] = useState(currentClaims());
+    const error = params.get('error');
+
+    useEffect(() => {
+        captureTokenFromHash();
+        setClaims(currentClaims());
+        fetchProStatus().then(setStatus).catch(() => setStatus(null));
+    }, []);
+
+    const logout = () => { setProToken(null); setClaims(null); fetchProStatus().then(setStatus).catch(() => {}); };
+
+    return (
+        <div className="pro-page">
+            <h1 className="statistics-title">Lab Pro</h1>
+            <div className="yellow-line"></div>
+            <p className="pro-lede">
+                Picks stay free forever at <a href={PICKS_SITE}>sportsbettinglab.bet</a> and in the Discord.
+                Lab Pro is the research desk behind them: <b>$4.99/month or $29/year</b>.
+                Founding members: <b>$2.99/month locked for life</b>, first 100 only.
+            </p>
+
+            <div className="pro-status">
+                {error && <p className="pro-error">{ERRORS[error] ?? `Sign-in failed (${error}).`}</p>}
+                {status && !status.enabled && (
+                    <p>The explorer is open to everyone until the Pro gate is switched on.</p>
+                )}
+                {claims ? (
+                    <p>
+                        Signed in as <b>{claims.name ?? 'Discord user'}</b>
+                        {claims.pro ? ' · Lab Pro member ✅' : claims.member ? ' · in the Discord, not yet a Pro member' : ' · not in the Discord yet'}
+                        {' '}<button className="pro-link-button" onClick={logout}>log out</button>
+                    </p>
+                ) : (
+                    <a className="pro-button" href="/api/DiscordAuth/login">Log in with Discord</a>
+                )}
+                {claims && !claims.pro && (
+                    <p>
+                        Subscribe in the Discord (Server Settings → Server Subscriptions → Lab Pro), then log in again here.
+                        {' '}<a href={DISCORD_INVITE}>Join the Discord</a>
+                    </p>
+                )}
+                {claims?.pro && (
+                    <p>Open the tools: <Link to="/NBA">NBA</Link> · <Link to="/MLB">MLB</Link></p>
+                )}
+            </div>
+
+            <div className="pro-features">
+                {FEATURES.map(([title, body]) => (
+                    <div className="pro-feature" key={title}>
+                        <h3>{title}</h3>
+                        <p>{body}</p>
+                    </div>
+                ))}
+            </div>
+
+            <p className="pro-fine">
+                Tools and data, not advice. Cancel any time; a month you did not use is refunded on request.
+                21+. Gambling problem? Call 1-800-GAMBLER.
+            </p>
+        </div>
+    );
+}
