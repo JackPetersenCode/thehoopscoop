@@ -1,0 +1,135 @@
+import { useEffect, useState } from 'react';
+import { fetchTable, LabError, Sport, SportMeta, TableResult } from './api';
+
+// Season totals or per-game averages for every player, every column of the box table,
+// sorted on the server by any column. Four sports, every season with box scores.
+const PAGE = 100;
+
+export default function StatsTable({ sport, meta }: { sport: Sport; meta: SportMeta }) {
+    const [season, setSeason] = useState<number>(meta.seasons[0]?.season ?? 0);
+    const [kind, setKind] = useState<string>(meta.kinds[0]?.key ?? '');
+    const [per, setPer] = useState<'totals' | 'per_game'>('totals');
+    const [team, setTeam] = useState('');
+    const [position, setPosition] = useState('');
+    const [minGames, setMinGames] = useState<string>('1');
+    const [q, setQ] = useState('');
+    const [sort, setSort] = useState<string | undefined>(undefined);
+    const [desc, setDesc] = useState(true);
+    const [offset, setOffset] = useState(0);
+    const [data, setData] = useState<TableResult | null>(null);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => { setSeason(meta.seasons[0]?.season ?? 0); setKind(meta.kinds[0]?.key ?? ''); setTeam(''); setSort(undefined); setOffset(0); setData(null); }, [sport, meta]);
+    useEffect(() => { setOffset(0); }, [season, kind, per, team, position, minGames, q, sort, desc]);
+
+    useEffect(() => {
+        if (!season || !kind) return;
+        let alive = true;
+        setBusy(true); setError(null);
+        const t = window.setTimeout(() => {
+            fetchTable({ sport, season, kind, per, team: team || undefined, position: position || undefined, min_games: Number(minGames) || 1, sort, desc, limit: PAGE, offset, q: q || undefined })
+                .then(r => { if (alive) setData(r); })
+                .catch((e: LabError) => { if (alive) setError(e.status === 401 ? 'Log in with Discord to use the Lab.' : e.status === 403 ? 'Lab Pro members only.' : e.message); })
+                .finally(() => { if (alive) setBusy(false); });
+        }, 150);
+        return () => { alive = false; window.clearTimeout(t); };
+    }, [sport, season, kind, per, team, position, minGames, q, sort, desc, offset]);
+
+    const onSort = (key: string) => {
+        if (data?.sort === key) setDesc(d => !d);
+        else { setSort(key); setDesc(key !== 'name'); }
+    };
+
+    const teams = meta.teams[String(season)] ?? [];
+    const kindInfo = meta.kinds.find(k => k.key === kind);
+    const fmt = (v: number | string | null, pctCol?: boolean) => v == null ? '—' : typeof v === 'number' ? (pctCol ? `${v.toFixed(1)}%` : Number.isInteger(v) ? String(v) : v.toFixed(v < 10 ? 2 : 1)) : v;
+
+    return (
+        <div className="lab-tool">
+            <div className="lab-controls">
+                <div className="lab-field">
+                    <label>Season</label>
+                    <select value={season} onChange={e => setSeason(Number(e.target.value))}>
+                        {meta.seasons.map(se => <option key={se.season} value={se.season}>{se.label}</option>)}
+                    </select>
+                </div>
+                {meta.kinds.length > 1 && (
+                    <div className="lab-field">
+                        <label>Table</label>
+                        <select value={kind} onChange={e => { setKind(e.target.value); setSort(undefined); }}>
+                            {meta.kinds.map(k => <option key={k.key} value={k.key}>{k.label}</option>)}
+                        </select>
+                    </div>
+                )}
+                <div className="lab-field lab-field-narrow">
+                    <label>Mode</label>
+                    <div className="lab-toggle">
+                        <button className={per === 'totals' ? 'on' : ''} onClick={() => setPer('totals')}>Totals</button>
+                        <button className={per === 'per_game' ? 'on' : ''} onClick={() => setPer('per_game')}>Per game</button>
+                    </div>
+                </div>
+                <div className="lab-field">
+                    <label>Team</label>
+                    <select value={team} onChange={e => setTeam(e.target.value)}>
+                        <option value="">All teams</option>
+                        {teams.map(t => <option key={t.team_id} value={t.team_id}>{t.abbrev} · {t.name}</option>)}
+                    </select>
+                </div>
+                <div className="lab-field lab-field-narrow">
+                    <label>Position</label>
+                    <input value={position} onChange={e => setPosition(e.target.value)} placeholder="any" />
+                </div>
+                <div className="lab-field lab-field-narrow">
+                    <label>Min games</label>
+                    <input type="number" min={1} value={minGames} onChange={e => setMinGames(e.target.value)} />
+                </div>
+                <div className="lab-field">
+                    <label>Name</label>
+                    <input value={q} onChange={e => setQ(e.target.value)} placeholder="filter by name" />
+                </div>
+            </div>
+
+            {error && <div className="lab-error">{error}</div>}
+            {data && (
+                <>
+                    <div className="lab-log-head">
+                        <span className="lab-muted">{data.total} players · {data.label} · {kindInfo?.label} · {per === 'totals' ? 'totals' : 'per game'}{busy ? ' · loading…' : ''}</span>
+                        <span>
+                            <button className="lab-link" disabled={offset === 0} onClick={() => setOffset(o => Math.max(0, o - PAGE))}>‹ prev</button>
+                            <span className="lab-muted"> {offset + 1}–{Math.min(offset + PAGE, data.total)} </span>
+                            <button className="lab-link" disabled={offset + PAGE >= data.total} onClick={() => setOffset(o => o + PAGE)}>next ›</button>
+                        </span>
+                    </div>
+                    <div className="lab-table-wrap">
+                        <table className="lab-table lab-stats">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th className={`sortable ${data.sort === 'name' ? 'sorted' : ''}`} onClick={() => onSort('name')}>Player</th>
+                                    <th>Team</th><th>Pos</th>
+                                    {data.columns.map(c => (
+                                        <th key={c.key} className={`num sortable ${data.sort === c.key ? 'sorted' : ''}`} onClick={() => onSort(c.key)} title={c.label}>
+                                            {c.label}{data.sort === c.key ? (data.desc ? ' ▾' : ' ▴') : ''}
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {data.rows.map((r, i) => (
+                                    <tr key={r.player_id}>
+                                        <td className="lab-muted">{offset + i + 1}</td>
+                                        <td><b>{r.name ?? r.player_id}</b></td>
+                                        <td>{r.team ?? ''}</td><td>{r.position ?? ''}</td>
+                                        {data.columns.map(c => <td key={c.key} className={`num ${data.sort === c.key ? 'sorted' : ''}`}>{fmt(r[c.key] as any, c.pct)}</td>)}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div className="lab-fine">Box scores from the warehouse; rates (FG%, AVG, ERA, SV%…) are computed from the summed columns, so they are the same in both modes. Click a column to sort.</div>
+                </>
+            )}
+        </div>
+    );
+}

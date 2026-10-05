@@ -13,6 +13,7 @@ import AdminLogin from './pages/AdminLogin';
 import RequireAuth from './auth/RequireAuth';
 import RequirePro from './auth/RequirePro';
 import Pro from './pages/Pro';
+import Lab from './pages/Lab';
 
 
 function App() {
@@ -47,7 +48,8 @@ function App() {
             <BrowserRouter>
                 <Routes>
                   <Route path="/" element={<Layout />}>
-                    <Route path="/" element={<RequirePro><MLB selectedSport={"MLB"} setSelectedSport={setSelectedSport} /></RequirePro>} />
+                    <Route path="/" element={<RequirePro><Lab /></RequirePro>} />
+                    <Route path="/lab" element={<RequirePro><Lab /></RequirePro>} />
                     <Route path="/MLB" element={<RequirePro><MLB selectedSport={"MLB"} setSelectedSport={setSelectedSport} /></RequirePro>} />
                     <Route path="/NBA" element={<RequirePro><Home selectedSport={"NBA"} setSelectedSport={setSelectedSport} /></RequirePro>} />
                     <Route path="/pro" element={<Pro />} />

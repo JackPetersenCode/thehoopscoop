@@ -62,7 +62,7 @@ export default function Pro() {
                     </p>
                 )}
                 {claims?.pro && (
-                    <p>Open the tools: <Link to="/NBA">NBA</Link> · <Link to="/MLB">MLB</Link></p>
+                    <p>Open the tools: <Link to="/lab">The Lab (NBA · MLB · NFL · NHL, every season)</Link> · classic <Link to="/NBA">NBA</Link> / <Link to="/MLB">MLB</Link></p>
                 )}
             </div>
 
