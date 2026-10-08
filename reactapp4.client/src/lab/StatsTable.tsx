@@ -62,7 +62,7 @@ export default function StatsTable({ sport, meta }: { sport: Sport; meta: SportM
                         </select>
                     </div>
                 )}
-                <div className="lab-field lab-field-narrow">
+                <div className="lab-field lab-field-auto">
                     <label>Mode</label>
                     <div className="lab-toggle">
                         <button className={per === 'totals' ? 'on' : ''} onClick={() => setPer('totals')}>Totals</button>
