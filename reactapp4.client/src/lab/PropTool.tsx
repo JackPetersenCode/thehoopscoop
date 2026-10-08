@@ -101,6 +101,12 @@ export default function PropTool({ sport, meta }: { sport: Sport; meta: SportMet
                     <input type="number" step="0.5" value={line} onChange={e => setLine(e.target.value)} placeholder="e.g. 24.5" />
                 </div>
                 <div className="lab-field lab-field-narrow">
+                    <label>Last</label>
+                    <select value={last} onChange={e => setLast(e.target.value)}>
+                        <option value="">All</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option>
+                    </select>
+                </div>
+                <div className="lab-field lab-field-narrow">
                     <label>Side</label>
                     <div className="lab-toggle">
                         <button className={side === 'over' ? 'on' : ''} onClick={() => setSide('over')}>Over</button>
@@ -125,12 +131,6 @@ export default function PropTool({ sport, meta }: { sport: Sport; meta: SportMet
                     <select value={opponent} onChange={e => setOpponent(e.target.value)}>
                         <option value="">Any</option>
                         {teams.map(t => <option key={t.team_id} value={t.team_id}>{t.abbrev} · {t.name}</option>)}
-                    </select>
-                </div>
-                <div className="lab-field lab-field-narrow">
-                    <label>Last</label>
-                    <select value={last} onChange={e => setLast(e.target.value)}>
-                        <option value="">All</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option>
                     </select>
                 </div>
             </div>
