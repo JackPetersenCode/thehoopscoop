@@ -34,8 +34,8 @@ export default function GameLogChart({ rows, line, side, max = 40 }: { rows: Gam
                     </g>
                 );
             })}
-            <line x1={padL} x2={W - 4} y1={y(line)} y2={y(line)} stroke="#ffc400" strokeWidth={2} strokeDasharray="6 4" />
-            <text x={W - 6} y={y(line) - 5} fontSize={11} fill="#ffc400" textAnchor="end">line {line}</text>
+            <line x1={padL} x2={W - 4} y1={y(line)} y2={y(line)} stroke="#ffd700" strokeWidth={2} strokeDasharray="6 4" />
+            <text x={W - 6} y={y(line) - 5} fontSize={11} fill="#ffd700" textAnchor="end">line {line}</text>
         </svg>
     );
 }

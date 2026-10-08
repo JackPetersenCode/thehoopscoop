@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { captureTokenFromHash, currentClaims, DISCORD_INVITE, fetchProStatus, PICKS_SITE, ProStatus, setProToken } from '../auth/ProAuth';
+import useBrandTheme, { BRAND_LOGO } from '../lab/useBrandTheme';
 
 const ERRORS: Record<string, string> = {
     not_configured: 'Discord sign-in is not switched on for this site yet.',
@@ -18,6 +19,7 @@ const FEATURES = [
 ];
 
 export default function Pro() {
+    useBrandTheme();
     const [params] = useSearchParams();
     const [status, setStatus] = useState<ProStatus | null>(null);
     const [claims, setClaims] = useState(currentClaims());
@@ -33,8 +35,12 @@ export default function Pro() {
 
     return (
         <div className="pro-page">
-            <h1 className="statistics-title">Lab Pro</h1>
-            <div className="yellow-line"></div>
+            <header className="pro-head">
+                <a className="sbl-brand" href="https://sportsbettinglab.bet" style={{ marginRight: 0 }}>
+                    <img src={BRAND_LOGO} alt="The Sports Betting Lab" />
+                </a>
+                <h1>Lab <span>Pro</span></h1>
+            </header>
             <p className="pro-lede">
                 Picks stay free forever at <a href={PICKS_SITE}>sportsbettinglab.bet</a> and in the Discord.
                 Lab Pro is the research desk behind them: <b>$4.99/month or $29/year</b>.

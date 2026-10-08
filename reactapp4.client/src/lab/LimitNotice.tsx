@@ -13,7 +13,7 @@ export function LimitNotice({ what }: { what: string }) {
             <p>
                 <b>$4.99/month or $29/year</b> · founding rate <b>$2.99/month locked for life</b> (first 100).
             </p>
-            <Link className="pro-button" to="/pro">Go unlimited with Lab Pro →</Link>
+            <Link className="lab-cta" to="/pro">Go unlimited with Lab Pro →</Link>
             <p className="lab-fine">Your free lookups reset at midnight ET. Repeating a lookup you already made today is always free.</p>
         </div>
     );

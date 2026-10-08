@@ -4,12 +4,14 @@ import { fetchMeta, fetchUsage, LabError, Meta, Sport, SPORTS, UsageInfo } from 
 import PriceCheck from '../lab/PriceCheck';
 import PropTool from '../lab/PropTool';
 import StatsTable from '../lab/StatsTable';
+import useBrandTheme, { BRAND_LOGO } from '../lab/useBrandTheme';
 
 // The Lab: one page, four sports, every season, three tools. Replaces the sport-specific
 // NBA and MLB pages as the front door; those stay reachable for anyone used to them.
 // Free members (signed in with Discord) get the prop tool and price check, 3 lookups a
 // day each, metered by the server; the stats tables and unlimited use are Lab Pro.
 export default function Lab() {
+    useBrandTheme();
     const [meta, setMeta] = useState<Meta | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [sport, setSport] = useState<Sport>(() => (localStorage.getItem('lab_sport') as Sport) || 'nba');
@@ -30,10 +32,10 @@ export default function Lab() {
     return (
         <div className="lab-page">
             <header className="lab-header">
-                <div className="lab-brand">
-                    <span className="lab-brand-name">THE SPORTS BETTING LAB</span>
-                    <span className="lab-brand-sub">research desk · Lab Pro</span>
-                </div>
+                <a className="sbl-brand" href="https://sportsbettinglab.bet">
+                    <img src={BRAND_LOGO} alt="The Sports Betting Lab" />
+                    <span className="sbl-brand-sub"><b>THE LAB</b>research desk</span>
+                </a>
                 <nav className="lab-tabs">
                     {SPORTS.map(s => (
                         <button key={s} className={sport === s ? 'on' : ''} onClick={() => setSport(s)}>{s.toUpperCase()}</button>
