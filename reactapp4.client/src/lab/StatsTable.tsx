@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchTable, LabError, Sport, SportMeta, TableResult } from './api';
+import { ColumnInfo, fetchTable, LabError, Sport, SportMeta, TableResult } from './api';
 
 // Season totals or per-game averages for every player, every column of the box table,
 // sorted on the server by any column. Four sports, every season with box scores.
@@ -43,7 +43,17 @@ export default function StatsTable({ sport, meta }: { sport: Sport; meta: SportM
 
     const teams = meta.teams[String(season)] ?? [];
     const kindInfo = meta.kinds.find(k => k.key === kind);
-    const fmt = (v: number | string | null, pctCol?: boolean) => v == null ? '—' : typeof v === 'number' ? (pctCol ? `${v.toFixed(1)}%` : Number.isInteger(v) ? String(v) : v.toFixed(v < 10 ? 2 : 1)) : v;
+    const fmt = (v: number | string | null, c: ColumnInfo) => {
+        if (v == null) return '—';
+        if (typeof v !== 'number') return v;
+        if (c.pct) return `${v.toFixed(1)}%`;
+        if (c.dp != null) {
+            // three-place rates read the way baseball and hockey write them: .250, .915, 1.000
+            const s = v.toFixed(c.dp);
+            return c.dp === 3 && v >= 0 && v < 1 ? s.slice(1) : s;
+        }
+        return Number.isInteger(v) ? String(v) : v.toFixed(v < 10 ? 2 : 1);
+    };
 
     return (
         <div className="lab-tool">
@@ -121,7 +131,7 @@ export default function StatsTable({ sport, meta }: { sport: Sport; meta: SportM
                                         <td className="lab-muted">{offset + i + 1}</td>
                                         <td><b>{r.name ?? r.player_id}</b></td>
                                         <td>{r.team ?? ''}</td><td>{r.position ?? ''}</td>
-                                        {data.columns.map(c => <td key={c.key} className={`num ${data.sort === c.key ? 'sorted' : ''}`}>{fmt(r[c.key] as any, c.pct)}</td>)}
+                                        {data.columns.map(c => <td key={c.key} className={`num ${data.sort === c.key ? 'sorted' : ''}`}>{fmt(r[c.key] as any, c)}</td>)}
                                     </tr>
                                 ))}
                             </tbody>

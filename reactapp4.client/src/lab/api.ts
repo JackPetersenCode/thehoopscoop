@@ -7,7 +7,7 @@ export const SPORTS: Sport[] = ['nba', 'mlb', 'nfl', 'nhl'];
 
 export interface SeasonInfo { season: number; label: string; games: number }
 export interface PropStat { key: string; label: string; kind: string }
-export interface ColumnInfo { key: string; label: string; pct?: boolean }
+export interface ColumnInfo { key: string; label: string; pct?: boolean; dp?: number | null }
 export interface KindInfo { key: string; label: string; columns: ColumnInfo[] }
 export interface TeamInfo { team_id: string; abbrev: string; name: string }
 export interface SportMeta {
