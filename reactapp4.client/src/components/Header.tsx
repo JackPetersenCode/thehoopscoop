@@ -10,19 +10,11 @@ interface HeaderProps {
 }
 
 const Header: React.FC<HeaderProps> = ({ selectedSport, setSelectedSport, gameOption, setGameOption }) => {
-    let headerImage = selectedSport === "NBA" ? "/images/khlogo_nba_2.png" : "/images/khlogo_mlb_2.png"; 
     return (
             <div className='logo-flex'>
-                <div className="image-div">
-                    <img src={headerImage} alt="Home"/>
-                </div>
-                <div className="hide-title">
-                    <div className="image-div">
-                        <img src={"/images/knucklehead.png"} alt="KNUCKLEHEAD" />
-                    </div>
-                    <div className="image-div">
-                        <img src={"/images/stats.png"} alt="STATS" />
-                    </div>
+                <div className="classic-brand">
+                    <a href="/lab" className="classic-brand-name">THE SPORTS BETTING LAB</a>
+                    <span className="classic-brand-sub">classic {selectedSport} tools</span>
                 </div>
                 <div className="sport-game-flex">
                     <SportOptionDropDown selectedSport={selectedSport} setSelectedSport={setSelectedSport} />
