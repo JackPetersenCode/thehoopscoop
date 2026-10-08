@@ -98,7 +98,13 @@ export class LabError extends Error {
     constructor(status: number, message: string) { super(message); this.status = status; }
 }
 
-async function get<T>(path: string, params: Record<string, unknown>): Promise<T> {
+// A bare 502/503/504 or a dropped connection is the hosting layer, not the Lab: Fly's proxy
+// answers that way for a request that lands while a machine is suspending or cold-starting.
+// Every Lab call is an idempotent GET, so one retry after a short pause covers it.
+const TRANSIENT = new Set([502, 503, 504]);
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+
+async function get<T>(path: string, params: Record<string, unknown>, attempt = 0): Promise<T> {
     const clean: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') clean[k] = v;
     try {
@@ -106,8 +112,13 @@ async function get<T>(path: string, params: Record<string, unknown>): Promise<T>
         return r.data as T;
     } catch (e: any) {
         const status = e?.response?.status ?? 0;
-        const detail = e?.response?.data?.detail ?? e?.response?.data?.message ?? e?.message ?? 'request failed';
-        throw new LabError(status, typeof detail === 'string' ? detail : JSON.stringify(detail));
+        const detail = e?.response?.data?.detail ?? e?.response?.data?.message;
+        if (attempt === 0 && (status === 0 || (TRANSIENT.has(status) && detail === undefined))) {
+            await sleep(1200);
+            return get<T>(path, params, 1);
+        }
+        const msg = detail ?? (status ? `The Lab did not answer (HTTP ${status}). Try again in a moment.` : 'No connection. Try again in a moment.');
+        throw new LabError(status, typeof msg === 'string' ? msg : JSON.stringify(msg));
     }
 }
 

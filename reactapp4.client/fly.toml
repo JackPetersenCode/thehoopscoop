@@ -7,9 +7,12 @@ primary_region = "iad"
 [http_service]
   internal_port = 80
   force_https = true
+  # Serves the Lab's pages and bundle behind sportsbettinglab.bet. With min 0, Fly stopped
+  # it ~8 minutes after the last visit and a request landing during the stop/cold-start
+  # transition got a bare 502 (seen 2026-10-08). One machine stays up.
   auto_stop_machines = "stop"
   auto_start_machines = true
-  min_machines_running = 0
+  min_machines_running = 1
 
 [[vm]]
   size = "shared-cpu-1x"
