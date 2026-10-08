@@ -11,6 +11,7 @@ import SignIn from './pages/SignIn';
 import { AuthProvider } from './auth/AuthContext';
 import AdminLogin from './pages/AdminLogin';
 import RequireAuth from './auth/RequireAuth';
+import RequireLogin from './auth/RequireLogin';
 import RequirePro from './auth/RequirePro';
 import Pro from './pages/Pro';
 import Lab from './pages/Lab';
@@ -48,8 +49,11 @@ function App() {
             <BrowserRouter>
                 <Routes>
                   <Route path="/" element={<Layout />}>
-                    <Route path="/" element={<RequirePro><Lab /></RequirePro>} />
-                    <Route path="/lab" element={<RequirePro><Lab /></RequirePro>} />
+                    {/* The Lab is the free-tier front door: any signed-in Discord member gets in,
+                        metered server-side (3 lookups a day; Pro unlimited). The classic pages
+                        below stay Pro-only, like the stats tables. */}
+                    <Route path="/" element={<RequireLogin><Lab /></RequireLogin>} />
+                    <Route path="/lab" element={<RequireLogin><Lab /></RequireLogin>} />
                     <Route path="/MLB" element={<RequirePro><MLB selectedSport={"MLB"} setSelectedSport={setSelectedSport} /></RequirePro>} />
                     <Route path="/NBA" element={<RequirePro><Home selectedSport={"NBA"} setSelectedSport={setSelectedSport} /></RequirePro>} />
                     <Route path="/pro" element={<Pro />} />

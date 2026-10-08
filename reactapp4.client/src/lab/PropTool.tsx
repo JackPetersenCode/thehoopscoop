@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { american, BOOK, fetchProp, LabError, pct, PlayerHit, PropResult, Rate, searchPlayers, Sport, SportMeta } from './api';
+import { american, BOOK, fetchProp, isLimit, LabError, pct, PlayerHit, PropResult, Rate, searchPlayers, Sport, SportMeta } from './api';
 import GameLogChart from './GameLogChart';
+import { FreeLeftChip, LimitNotice } from './LimitNotice';
 
 // The prop tool: a player, a stat, a line -> how often it hit, split every way a bettor
 // asks (season or career, home/away, versus this opponent, the last N), the game log, and
@@ -32,6 +33,7 @@ export default function PropTool({ sport, meta }: { sport: Sport; meta: SportMet
     const [result, setResult] = useState<PropResult | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [limited, setLimited] = useState(false);
     const [showLog, setShowLog] = useState(false);
     const timer = useRef<number | null>(null);
 
@@ -52,10 +54,10 @@ export default function PropTool({ sport, meta }: { sport: Sport; meta: SportMet
         const ln = parseFloat(line);
         if (!player || !stat || isNaN(ln)) { setResult(null); return; }
         let alive = true;
-        setBusy(true); setError(null);
+        setBusy(true); setError(null); setLimited(false);
         fetchProp({ sport, player_id: player.player_id, stat, line: ln, side, season: seasonNum, home: venue === 'all' ? null : venue === 'home', opponent: opponent || null, last: last ? Number(last) : null })
             .then(r => { if (alive) setResult(r); })
-            .catch((e: LabError) => { if (alive) { setResult(null); setError(e.status === 401 ? 'Log in with Discord to use the Lab.' : e.status === 403 ? 'Lab Pro members only.' : e.message); } })
+            .catch((e: LabError) => { if (alive) { setResult(null); if (isLimit(e)) setLimited(true); else setError(e.status === 401 ? 'Log in with Discord to use the Lab — free members get 3 players a day.' : e.status === 403 ? 'Lab Pro members only.' : e.message); } })
             .finally(() => { if (alive) setBusy(false); });
         return () => { alive = false; };
     }, [player, stat, line, side, seasonNum, venue, opponent, last, sport]);
@@ -136,6 +138,7 @@ export default function PropTool({ sport, meta }: { sport: Sport; meta: SportMet
             {!player && <div className="lab-empty">Pick a player, a stat and a line. Every season in the warehouse, back to 2016.</div>}
             {player && !line && <div className="lab-empty">Enter a line to see how often {player.name} has gone {side} it.</div>}
             {error && <div className="lab-error">{error}</div>}
+            {limited && <LimitNotice what="players" />}
             {busy && <div className="lab-muted">Loading…</div>}
 
             {result && s && (
@@ -210,6 +213,7 @@ export default function PropTool({ sport, meta }: { sport: Sport; meta: SportMet
                         </table>
                     )}
                     <div className="lab-fine">Hit = the box score cleared the line; pushes are left out of the rate. Fair = sharp consensus with the vig removed. Data, not a pick. 21+.</div>
+                    <FreeLeftChip left={result.free_left} />
                 </>
             )}
         </div>

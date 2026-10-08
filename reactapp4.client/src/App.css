@@ -91,3 +91,26 @@
 .lab-fine { font-size: 12px; color: #6e7681; margin-top: 10px; }
 .lab-coverage { border-top: 1px solid #21262d; padding-top: 8px; }
 @media (max-width: 700px) { .lab-market { grid-column: span 1; } .lab-brand { width: 100%; } }
+
+/* --- free-tier meter + price check (2026-10-07) --- */
+.lab-free-chip { display: inline-block; font-size: 12px; color: #c9d1d9; background: #161b22; border: 1px solid #30363d; border-radius: 999px; padding: 3px 10px; margin: 6px 8px 6px 0; }
+.lab-free-chip.none { border-color: #ffc400; color: #ffc400; }
+.lab-free-chip a { color: #ffc400; }
+.lab-limit { border: 1px solid #ffc400; border-radius: 10px; background: #161b22; padding: 18px 20px; margin: 14px 0; max-width: 560px; }
+.lab-limit h3 { margin: 0 0 8px; color: #ffc400; }
+.lab-limit p { margin: 6px 0; color: #c9d1d9; font-size: 14px; }
+.lab-limit .pro-button { margin: 8px 0 2px; }
+.lab-go { background: #ffc400; color: #0d1117; border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
+.lab-go:disabled { opacity: .6; cursor: default; }
+.lab-check-result { margin-top: 14px; }
+.lab-check-result .pos { color: #3fb950; }
+.lab-check-result .neg { color: #f85149; }
+.lab-leg { align-items: end; }
+.lab-leg-list { margin: 8px 0; padding-left: 18px; font-size: 14px; }
+.lab-leg-list li { margin: 3px 0; }
+.lab-bars { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 140px; margin: 14px 0 4px; padding: 0 2px; border-bottom: 1px solid #30363d; max-width: 560px; }
+.lab-bar { flex: 1; min-width: 14px; max-width: 40px; background: #30363d; border-radius: 3px 3px 0 0; position: relative; }
+.lab-bar.hit { background: #238636; }
+.lab-bar.miss { background: #8b2e2e; }
+.lab-bar span { position: absolute; top: -18px; left: 0; right: 0; text-align: center; font-size: 11px; color: #8b949e; }
+.lab-bar-line { position: absolute; left: 0; right: 0; border-top: 2px dashed #ffc400; pointer-events: none; }

@@ -40,6 +40,10 @@ export default function Pro() {
                 Lab Pro is the research desk behind them: <b>$4.99/month or $29/year</b>.
                 Founding members: <b>$2.99/month locked for life</b>, first 100 only.
             </p>
+            <p className="pro-lede">
+                Not ready? <b>Log in with Discord for free</b> and try the Lab: 3 prop-tool lookups and
+                3 price checks a day — the same tools, the same numbers. Pro removes the limit.
+            </p>
 
             <div className="pro-status">
                 {error && <p className="pro-error">{ERRORS[error] ?? `Sign-in failed (${error}).`}</p>}

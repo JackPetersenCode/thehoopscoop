@@ -34,6 +34,57 @@ export interface PropResult {
     rows: GameRow[];
     summary: { all: Rate; last5: Rate; last10: Rate; last20: Rate; home: Rate; away: Rate; by_season: SeasonRate[] };
     market: { lines: MarketLine[]; nearest: MarketLine | null };
+    free_left?: number | null;
+}
+
+// --- the price-check tools (the Discord bots behind a UI) and the free-tier meter ------
+// Server answers carry free_left: lookups left today for a metered free member, null for
+// Pro or when nothing is gated. 429 from any tool means the day's allowance is spent.
+export interface FairResult {
+    sport: Sport; player: string; stat: string; line: number;
+    p_over: number; p_under: number; fair_dec_over: number; fair_dec_under: number;
+    best_over: [number, string] | null; best_under: [number, string] | null;
+    source: string; free_left: number | null;
+}
+export interface ParlayLegIn { sport: Sport; player: string; stat: string; line: number; side: 'over' | 'under' }
+export interface ParlayLegOut extends ParlayLegIn { p: number; best: [number, string] | null; source: string }
+export interface ParlayResult {
+    ok: boolean;
+    legs?: ParlayLegOut[]; joint?: number; fair_payout?: number; best_product?: number | null;
+    payout?: number | null; ev?: number | null;
+    missing?: ParlayLegIn[]; priced?: ParlayLegOut[];
+    free_left?: number | null;
+}
+export interface LogResult {
+    sport: Sport; player: string; stat: string; line: number;
+    values: (number | null)[]; hit_over: number | null; fair_over: number | null;
+    best_over: [number, string] | null; best_under: [number, string] | null;
+    free_left: number | null;
+}
+export interface UsageInfo { metered: boolean; limit: number; left: { inquiry: number; prop: number } | null }
+
+export function fetchFair(p: { sport: Sport; player: string; stat: string; line: number }): Promise<FairResult> {
+    return get<FairResult>('fair', p);
+}
+
+export function parlayLegText(l: ParlayLegIn): string {
+    return `${l.sport} ${l.player} ${l.stat} ${l.line} ${l.side}`;
+}
+
+export function fetchParlay(legs: ParlayLegIn[], payout?: number | null): Promise<ParlayResult> {
+    return get<ParlayResult>('parlay', { legs: legs.map(parlayLegText).join('; '), payout: payout ?? undefined });
+}
+
+export function fetchLog(p: { sport: Sport; player: string; stat: string; line: number }): Promise<LogResult> {
+    return get<LogResult>('log', p);
+}
+
+export function fetchUsage(): Promise<UsageInfo> {
+    return get<UsageInfo>('usage', {});
+}
+
+export function isLimit(e: unknown): boolean {
+    return e instanceof LabError && e.status === 429;
 }
 
 export interface TableRow { player_id: string; name: string; position: string | null; team: string | null; games: number; [k: string]: number | string | null }
