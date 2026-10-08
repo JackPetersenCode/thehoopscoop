@@ -173,9 +173,9 @@ export default function PropTool({ sport, meta }: { sport: Sport; meta: SportMet
 
                     {m && m.lines.length > 1 && (
                         <div className="lab-lines">
-                            <span className="lab-muted">Lines quoted today: </span>
+                            <span className="lab-muted">Lines quoted today (alternates anchored to the sharp main line): </span>
                             {m.lines.map(l => (
-                                <button key={l.line} className={`lab-line-pill ${l.line === result.line ? 'on' : ''}`} onClick={() => setLine(String(l.line))}>
+                                <button key={l.line} className={`lab-line-pill ${l.line === result.line ? 'on' : ''} ${l.label ? `lab-pill-${l.label}` : ''}`} onClick={() => setLine(String(l.line))} title={l.source}>
                                     {l.line} <span className="lab-muted">o {pct(l.fair_over)} / u {pct(l.fair_under)}</span>
                                 </button>
                             ))}

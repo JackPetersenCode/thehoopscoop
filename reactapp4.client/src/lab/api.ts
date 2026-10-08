@@ -24,7 +24,7 @@ export interface PlayerHit { player_id: string; name: string; position: string |
 export interface Rate { games: number; hits: number; rate: number | null; avg: number | null }
 export interface SeasonRate extends Rate { season: number; label: string }
 export interface GameRow { date: string; season: number; home: boolean; opp: string | null; value: number | null; hit: 'hit' | 'miss' | 'push' | null; score: string | null }
-export interface MarketLine { line: number; fair_over: number; fair_under: number; source: string; best_over: [number, string] | null; best_under: [number, string] | null; n_books: number }
+export interface MarketLine { line: number; fair_over: number; fair_under: number; source: string; best_over: [number, string] | null; best_under: [number, string] | null; n_books: number; label?: RungLabel }
 export interface PropResult {
     sport: Sport;
     player: { player_id: string; name: string; position: string | null };
@@ -45,6 +45,32 @@ export interface FairResult {
     p_over: number; p_under: number; fair_dec_over: number; fair_dec_under: number;
     best_over: [number, string] | null; best_under: [number, string] | null;
     source: string; free_left: number | null;
+    label?: RungLabel; main_line?: number | null;
+}
+// The alternate-line ladder (lab/ladder.py): every line the books quote for a prop, each
+// with a fair P(over) anchored to the sharp price at the main line and a label saying how
+// much to trust it: 'sharp' (the main line, the feed's own price), 'anchored' (a rung the
+// calibration has not condemned, from 2+ books), 'estimate' (a deep tail or thin rung).
+export type RungLabel = 'sharp' | 'anchored' | 'estimate';
+export interface Rung {
+    line: number; p_over: number; p_cons: number | null; n_books: number; label: RungLabel; band: string;
+    fair_over: number; fair_under: number; main: boolean;
+    best_over: [number, string] | null; best_under: [number, string] | null;
+}
+export interface Ladder {
+    sport: Sport; player: string; stat: string; main_line: number | null; sharp_main: number | null;
+    game: { event_ref: string; home: string | null; away: string | null; commence_ts: string | null } | null;
+    rungs: Rung[]; n_books: number; note?: string | null; free_left: number | null;
+}
+export const LABEL_TEXT: Record<RungLabel, string> = { sharp: 'sharp', anchored: 'sharp-anchored', estimate: 'estimate' };
+export const LABEL_HELP: Record<RungLabel, string> = {
+    sharp: 'The main line: the sharp consensus price itself, vig removed.',
+    anchored: 'An alternate line priced from the books’ ladder, anchored to the sharp price at the main line. Checked against results.',
+    estimate: 'A deep tail or a thin quote: the anchor can’t correct a shape every book shares out here. Treat as a guide.',
+};
+
+export function fetchLadder(p: { sport: Sport; player: string; stat: string; line?: number | null }): Promise<Ladder & { typed?: FairResult | null }> {
+    return get<Ladder & { typed?: FairResult | null }>('ladder', p);
 }
 export interface ParlayLegIn { sport: Sport; player: string; stat: string; line: number; side: 'over' | 'under' }
 export interface ParlayLegOut extends ParlayLegIn { p: number; best: [number, string] | null; source: string }
@@ -59,6 +85,7 @@ export interface LogResult {
     sport: Sport; player: string; stat: string; line: number;
     values: (number | null)[]; hit_over: number | null; fair_over: number | null;
     best_over: [number, string] | null; best_under: [number, string] | null;
+    rungs?: { line: number; fair_over: number; label: RungLabel }[];
     free_left: number | null;
 }
 export interface UsageInfo { metered: boolean; limit: number; left: { inquiry: number; prop: number } | null }

@@ -182,3 +182,20 @@ body.brand-dark .layout-content { background: var(--sbl-bg); }
 .lab-bar.miss { background: #8b2e2e; }
 .lab-bar span { position: absolute; top: -18px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--sbl-muted); }
 .lab-bar-line { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--sbl-gold); pointer-events: none; }
+
+/* --- the alternate-line ladder (2026-10-08) --- */
+.lab-ladder-wrap { max-height: 60vh; margin-top: 6px; }
+.lab-ladder td, .lab-ladder th { padding: 7px 10px; }
+.lab-rung-click { cursor: pointer; }
+.lab-rung-main td { background: var(--sbl-panel-2); }
+.lab-rung-on td { box-shadow: inset 3px 0 0 var(--sbl-lime); }
+.lab-book { font-size: 11px; color: var(--sbl-muted); margin-left: 4px; }
+.lab-ev { font-size: 11px; font-weight: 700; margin-left: 4px; }
+.lab-tag { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; border-radius: 999px; padding: 2px 8px; border: 1px solid var(--sbl-border); color: var(--sbl-muted); cursor: help; }
+.lab-tag-sharp { border-color: var(--sbl-gold); color: var(--sbl-gold); }
+.lab-tag-anchored { border-color: var(--sbl-lime); color: var(--sbl-lime); }
+.lab-tag-estimate { border-color: var(--sbl-border); color: var(--sbl-muted); }
+.lab-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--sbl-muted); margin: 10px 0 2px; }
+.lab-pill-sharp { border-color: var(--sbl-gold); }
+.lab-pill-anchored { border-color: var(--sbl-lime); }
+.lab-pill-estimate { border-style: dashed; }
