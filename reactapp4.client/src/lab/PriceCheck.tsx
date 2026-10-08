@@ -52,9 +52,13 @@ function errText(e: unknown): string {
     return 'Something went wrong. Try again.';
 }
 
-function evLine(side: string, p: number, best: [number, string] | null) {
+function evLine(side: string, p: number, best: [number, string] | null, label?: RungLabel) {
     if (!best) return null;
     const e = ev(p, best)!;
+    if (label === 'estimate') {
+        // the gap to an estimate is as likely the estimate's error as the book's: no call-out
+        return <div className="lab-muted">{side} at {american(best[0])} ({BOOK[best[1]] ?? best[1]}) — an estimate this far from the main line is a guide, not an edge.</div>;
+    }
     return (
         <div className={e >= 0.05 ? 'pos' : e >= 0 ? '' : 'lab-muted'}>
             {side} at {american(best[0])} ({BOOK[best[1]] ?? best[1]}): <b>{(e >= 0 ? '+' : '') + (e * 100).toFixed(1)}% vs fair</b>{e >= 0.05 ? ' ← worth a look' : ''}
@@ -79,8 +83,8 @@ function RungDetail({ player, stat, line, pOver, pUnder, bestOver, bestUnder, la
                     </div>
                 </div>
             </div>
-            {evLine('Over', pOver, bestOver)}
-            {evLine('Under', pUnder, bestUnder)}
+            {evLine('Over', pOver, bestOver, label)}
+            {evLine('Under', pUnder, bestUnder, label)}
             {source && <div className="lab-fine">Source: {source}.</div>}
         </div>
     );

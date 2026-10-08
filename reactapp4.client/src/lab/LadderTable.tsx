@@ -8,13 +8,17 @@ export function ev(p: number, best: [number, string] | null): number | null {
     return best ? p * best[0] - 1 : null;
 }
 
-function EvCell({ p, best }: { p: number; best: [number, string] | null }) {
+// An edge is only called out on a rung whose price can carry it: the sharp main line or a
+// sharp-anchored alternate. On an estimate the gap is as likely to be the estimate's error
+// as the book's, so the price is shown and the edge is not.
+function EvCell({ p, best, label }: { p: number; best: [number, string] | null; label: RungLabel }) {
     if (!best) return <td className="num lab-muted">—</td>;
     const e = ev(p, best)!;
+    const trusted = label !== 'estimate';
     return (
-        <td className={`num ${e >= 0.05 ? 'pos' : e >= 0 ? '' : 'lab-muted'}`} title={`${BOOK[best[1]] ?? best[1]}: ${(e * 100).toFixed(1)}% vs fair`}>
+        <td className={`num ${trusted && e >= 0.05 ? 'pos' : trusted && e >= 0 ? '' : 'lab-muted'}`} title={trusted ? `${BOOK[best[1]] ?? best[1]}: ${(e * 100).toFixed(1)}% vs fair` : 'estimate: the gap to fair is not reliable this far out'}>
             {american(best[0])} <span className="lab-book">{BOOK[best[1]] ?? best[1]}</span>
-            {e >= 0 && <span className="lab-ev"> +{(e * 100).toFixed(1)}%</span>}
+            {trusted && e >= 0 && <span className="lab-ev"> +{(e * 100).toFixed(1)}%</span>}
         </td>
     );
 }
@@ -47,8 +51,8 @@ export default function LadderTable({ ladder, selected, onPick }: { ladder: Ladd
                             <td><b>{r.line}</b>{r.main && <span className="lab-muted"> main</span>}</td>
                             <td className="num">{pct(r.fair_over)}</td>
                             <td className="num">{pct(r.fair_under)}</td>
-                            <EvCell p={r.fair_over} best={r.best_over} />
-                            <EvCell p={r.fair_under} best={r.best_under} />
+                            <EvCell p={r.fair_over} best={r.best_over} label={r.label} />
+                            <EvCell p={r.fair_under} best={r.best_under} label={r.label} />
                             <td className="lab-muted">{r.n_books || '—'}</td>
                             <td><LabelTag label={r.label} /></td>
                         </tr>
