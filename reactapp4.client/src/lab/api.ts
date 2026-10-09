@@ -7,7 +7,18 @@ export const SPORTS: Sport[] = ['nba', 'mlb', 'nfl', 'nhl'];
 
 export interface SeasonInfo { season: number; label: string; games: number }
 export interface PropStat { key: string; label: string; kind: string }
-export interface ColumnInfo { key: string; label: string; pct?: boolean; dp?: number | null }
+export interface ColumnInfo { key: string; label: string; pct?: boolean; dp?: number | null; scaled?: boolean }
+
+// Which games a line or a hit rate counts (game_types.STYPES on the server). 'regular' is the
+// season line league sites show; 'postseason' is the playoffs plus the NBA play-in.
+export type SeasonType = 'regular' | 'postseason' | 'all';
+export function seasonTypeOptions(sport: Sport): { value: SeasonType; label: string }[] {
+    return [
+        { value: 'regular', label: 'Regular season' },
+        { value: 'postseason', label: sport === 'nba' ? 'Playoffs + play-in' : 'Playoffs' },
+        { value: 'all', label: 'All games' },
+    ];
+}
 export interface KindInfo { key: string; label: string; columns: ColumnInfo[] }
 export interface TeamInfo { team_id: string; abbrev: string; name: string }
 export interface SportMeta {
@@ -116,7 +127,7 @@ export function isLimit(e: unknown): boolean {
 
 export interface TableRow { player_id: string; name: string; position: string | null; team: string | null; games: number; [k: string]: number | string | null }
 export interface TableResult {
-    sport: Sport; season: number; label: string; kind: string; per: 'totals' | 'per_game';
+    sport: Sport; season: number; label: string; kind: string; per: 'totals' | 'per_game'; stype?: SeasonType;
     columns: ColumnInfo[]; sort: string; desc: boolean; limit: number; offset: number; total: number; rows: TableRow[];
 }
 
@@ -159,11 +170,11 @@ export function searchPlayers(sport: Sport, q: string): Promise<PlayerHit[]> {
     return get<{ players: PlayerHit[] }>('players', { sport, q }).then(r => r.players);
 }
 
-export function fetchProp(p: { sport: Sport; player_id: string; stat: string; line: number; side: 'over' | 'under'; season?: number | null; home?: boolean | null; opponent?: string | null; last?: number | null }): Promise<PropResult> {
+export function fetchProp(p: { sport: Sport; player_id: string; stat: string; line: number; side: 'over' | 'under'; season?: number | null; home?: boolean | null; opponent?: string | null; last?: number | null; stype?: SeasonType }): Promise<PropResult> {
     return get<PropResult>('prop', p);
 }
 
-export function fetchTable(p: { sport: Sport; season: number; kind?: string; per: 'totals' | 'per_game'; team?: string; position?: string; min_games?: number; sort?: string; desc?: boolean; limit?: number; offset?: number; q?: string }): Promise<TableResult> {
+export function fetchTable(p: { sport: Sport; season: number; kind?: string; per: 'totals' | 'per_game'; team?: string; position?: string; min_games?: number; sort?: string; desc?: boolean; limit?: number; offset?: number; q?: string; stype?: SeasonType }): Promise<TableResult> {
     return get<TableResult>('table', p);
 }
 

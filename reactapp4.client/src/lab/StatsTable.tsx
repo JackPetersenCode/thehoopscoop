@@ -1,12 +1,29 @@
 import { useEffect, useState } from 'react';
-import { ColumnInfo, fetchTable, LabError, Sport, SportMeta, TableResult } from './api';
+import { ColumnInfo, fetchTable, LabError, SeasonType, seasonTypeOptions, Sport, SportMeta, TableResult } from './api';
 
 // Season totals or per-game averages for every player, every column of the box table,
-// sorted on the server by any column. Four sports, every season with box scores.
+// sorted on the server by any column. Four sports, every season with box scores. Defaults
+// to the regular season, so a line matches what NBA.com, ESPN and the league sites show.
 const PAGE = 100;
+
+export function formatStat(v: number | string | null, c: ColumnInfo): string {
+    if (v == null) return '—';
+    if (typeof v !== 'number') return v;
+    if (c.pct) return `${v.toFixed(1)}%`;
+    if (c.dp != null) {
+        // three-place rates read the way baseball and hockey write them: .250, .915, 1.000
+        const s = v.toFixed(c.dp);
+        return c.dp === 3 && v >= 0 && v < 1 ? s.slice(1) : s;
+    }
+    // a per-game value reads to one decimal like the league sites (3.5, 0.4, 26.6) -- it showed
+    // "3.50" next to "26.5" -- and a count stays a whole number
+    if (c.scaled) return v.toFixed(1);
+    return Number.isInteger(v) ? String(v) : v.toFixed(1);
+}
 
 export default function StatsTable({ sport, meta }: { sport: Sport; meta: SportMeta }) {
     const [season, setSeason] = useState<number>(meta.seasons[0]?.season ?? 0);
+    const [stype, setStype] = useState<SeasonType>('regular');
     const [kind, setKind] = useState<string>(meta.kinds[0]?.key ?? '');
     const [per, setPer] = useState<'totals' | 'per_game'>('totals');
     const [team, setTeam] = useState('');
@@ -21,20 +38,20 @@ export default function StatsTable({ sport, meta }: { sport: Sport; meta: SportM
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => { setSeason(meta.seasons[0]?.season ?? 0); setKind(meta.kinds[0]?.key ?? ''); setTeam(''); setSort(undefined); setOffset(0); setData(null); }, [sport, meta]);
-    useEffect(() => { setOffset(0); }, [season, kind, per, team, position, minGames, q, sort, desc]);
+    useEffect(() => { setOffset(0); }, [season, stype, kind, per, team, position, minGames, q, sort, desc]);
 
     useEffect(() => {
         if (!season || !kind) return;
         let alive = true;
         setBusy(true); setError(null);
         const t = window.setTimeout(() => {
-            fetchTable({ sport, season, kind, per, team: team || undefined, position: position || undefined, min_games: Number(minGames) || 1, sort, desc, limit: PAGE, offset, q: q || undefined })
+            fetchTable({ sport, season, kind, per, team: team || undefined, position: position || undefined, min_games: Number(minGames) || 1, sort, desc, limit: PAGE, offset, q: q || undefined, stype })
                 .then(r => { if (alive) setData(r); })
                 .catch((e: LabError) => { if (alive) setError(e.status === 401 ? 'Log in with Discord to use the Lab.' : e.status === 403 ? 'Lab Pro members only.' : e.message); })
                 .finally(() => { if (alive) setBusy(false); });
         }, 150);
         return () => { alive = false; window.clearTimeout(t); };
-    }, [sport, season, kind, per, team, position, minGames, q, sort, desc, offset]);
+    }, [sport, season, stype, kind, per, team, position, minGames, q, sort, desc, offset]);
 
     const onSort = (key: string) => {
         if (data?.sort === key) setDesc(d => !d);
@@ -43,17 +60,7 @@ export default function StatsTable({ sport, meta }: { sport: Sport; meta: SportM
 
     const teams = meta.teams[String(season)] ?? [];
     const kindInfo = meta.kinds.find(k => k.key === kind);
-    const fmt = (v: number | string | null, c: ColumnInfo) => {
-        if (v == null) return '—';
-        if (typeof v !== 'number') return v;
-        if (c.pct) return `${v.toFixed(1)}%`;
-        if (c.dp != null) {
-            // three-place rates read the way baseball and hockey write them: .250, .915, 1.000
-            const s = v.toFixed(c.dp);
-            return c.dp === 3 && v >= 0 && v < 1 ? s.slice(1) : s;
-        }
-        return Number.isInteger(v) ? String(v) : v.toFixed(v < 10 ? 2 : 1);
-    };
+    const stypeLabel = seasonTypeOptions(sport).find(o => o.value === stype)?.label.toLowerCase();
 
     return (
         <div className="lab-tool">
@@ -62,6 +69,12 @@ export default function StatsTable({ sport, meta }: { sport: Sport; meta: SportM
                     <label>Season</label>
                     <select value={season} onChange={e => setSeason(Number(e.target.value))}>
                         {meta.seasons.map(se => <option key={se.season} value={se.season}>{se.label}</option>)}
+                    </select>
+                </div>
+                <div className="lab-field">
+                    <label>Games</label>
+                    <select value={stype} onChange={e => setStype(e.target.value as SeasonType)}>
+                        {seasonTypeOptions(sport).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                     </select>
                 </div>
                 {meta.kinds.length > 1 && (
@@ -104,7 +117,7 @@ export default function StatsTable({ sport, meta }: { sport: Sport; meta: SportM
             {data && (
                 <>
                     <div className="lab-log-head">
-                        <span className="lab-muted">{data.total} players · {data.label} · {kindInfo?.label} · {per === 'totals' ? 'totals' : 'per game'}{busy ? ' · loading…' : ''}</span>
+                        <span className="lab-muted">{data.total} players · {data.label} {stypeLabel} · {kindInfo?.label} · {per === 'totals' ? 'totals' : 'per game'}{busy ? ' · loading…' : ''}</span>
                         <span>
                             <button className="lab-link" disabled={offset === 0} onClick={() => setOffset(o => Math.max(0, o - PAGE))}>‹ prev</button>
                             <span className="lab-muted"> {offset + 1}–{Math.min(offset + PAGE, data.total)} </span>
@@ -131,7 +144,7 @@ export default function StatsTable({ sport, meta }: { sport: Sport; meta: SportM
                                         <td className="lab-muted">{offset + i + 1}</td>
                                         <td><b>{r.name ?? r.player_id}</b></td>
                                         <td>{r.team ?? ''}</td><td>{r.position ?? ''}</td>
-                                        {data.columns.map(c => <td key={c.key} className={`num ${data.sort === c.key ? 'sorted' : ''}`}>{fmt(r[c.key] as any, c)}</td>)}
+                                        {data.columns.map(c => <td key={c.key} className={`num ${data.sort === c.key ? 'sorted' : ''}`}>{formatStat(r[c.key] as any, c)}</td>)}
                                     </tr>
                                 ))}
                             </tbody>

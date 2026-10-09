@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { american, BOOK, fetchProp, isLimit, LabError, pct, PlayerHit, PropResult, Rate, searchPlayers, Sport, SportMeta } from './api';
+import { american, BOOK, fetchProp, isLimit, LabError, pct, PlayerHit, PropResult, Rate, searchPlayers, SeasonType, seasonTypeOptions, Sport, SportMeta } from './api';
 import GameLogChart from './GameLogChart';
 import { FreeLeftChip, LimitNotice } from './LimitNotice';
 
@@ -30,6 +30,8 @@ export default function PropTool({ sport, meta }: { sport: Sport; meta: SportMet
     const [venue, setVenue] = useState<'all' | 'home' | 'away'>('all');
     const [opponent, setOpponent] = useState<string>('');
     const [last, setLast] = useState<string>('');
+    // every counted game by default: a playoff or play-in game is as real a sample for a prop
+    const [stype, setStype] = useState<SeasonType>('all');
     const [result, setResult] = useState<PropResult | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -55,12 +57,12 @@ export default function PropTool({ sport, meta }: { sport: Sport; meta: SportMet
         if (!player || !stat || isNaN(ln)) { setResult(null); return; }
         let alive = true;
         setBusy(true); setError(null); setLimited(false);
-        fetchProp({ sport, player_id: player.player_id, stat, line: ln, side, season: seasonNum, home: venue === 'all' ? null : venue === 'home', opponent: opponent || null, last: last ? Number(last) : null })
+        fetchProp({ sport, player_id: player.player_id, stat, line: ln, side, season: seasonNum, home: venue === 'all' ? null : venue === 'home', opponent: opponent || null, last: last ? Number(last) : null, stype })
             .then(r => { if (alive) setResult(r); })
             .catch((e: LabError) => { if (alive) { setResult(null); if (isLimit(e)) setLimited(true); else setError(e.status === 401 ? 'Log in with Discord to use the Lab — free members get 3 players a day.' : e.status === 403 ? 'Lab Pro members only.' : e.message); } })
             .finally(() => { if (alive) setBusy(false); });
         return () => { alive = false; };
-    }, [player, stat, line, side, seasonNum, venue, opponent, last, sport]);
+    }, [player, stat, line, side, seasonNum, venue, opponent, last, stype, sport]);
 
     const s = result?.summary;
     const m = result?.market;
@@ -120,6 +122,12 @@ export default function PropTool({ sport, meta }: { sport: Sport; meta: SportMet
                         {meta.seasons.map(se => <option key={se.season} value={se.season}>{se.label}</option>)}
                     </select>
                 </div>
+                <div className="lab-field">
+                    <label>Games</label>
+                    <select value={stype} onChange={e => setStype(e.target.value as SeasonType)}>
+                        {seasonTypeOptions(sport).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                </div>
                 <div className="lab-field lab-field-narrow">
                     <label>Venue</label>
                     <select value={venue} onChange={e => setVenue(e.target.value as any)}>
@@ -145,7 +153,7 @@ export default function PropTool({ sport, meta }: { sport: Sport; meta: SportMet
                 <>
                     <div className="lab-headline">
                         <b>{result.player.name}</b> {result.stat.label} <b>{side} {result.line}</b>
-                        <span className="lab-muted"> · {seasonNum == null ? 'career' : meta.seasons.find(x => x.season === seasonNum)?.label}{venue !== 'all' ? ` · ${venue}` : ''}{opponent ? ` · vs ${teams.find(t => t.team_id === opponent)?.abbrev ?? opponent}` : ''}{last ? ` · last ${last}` : ''}</span>
+                        <span className="lab-muted"> · {seasonNum == null ? 'career' : meta.seasons.find(x => x.season === seasonNum)?.label}{stype !== 'all' ? ` · ${seasonTypeOptions(sport).find(o => o.value === stype)?.label.toLowerCase()}` : ''}{venue !== 'all' ? ` · ${venue}` : ''}{opponent ? ` · vs ${teams.find(t => t.team_id === opponent)?.abbrev ?? opponent}` : ''}{last ? ` · last ${last}` : ''}</span>
                     </div>
                     <div className="lab-cards">
                         <RateCard label={seasonNum == null ? 'Career' : 'Season'} r={s.all} side={side} />
