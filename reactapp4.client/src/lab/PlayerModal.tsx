@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BoxRow, ColumnInfo, fetchPlayer, LabError, PlayerCard, SeasonType, seasonTypeOptions, Sport } from './api';
 import { formatStat } from './StatsTable';
 
@@ -68,7 +68,7 @@ export default function PlayerModal({ sport, playerId, name, kind: kind0, season
     const show = (v: number | string | null | undefined, games: number, c: ColumnInfo) =>
         formatStat(per === 'per_game' ? perGame(v, games, c) : (v ?? null), { ...c, scaled: per === 'per_game' && c.total });
     const info = [p?.team_name ?? p?.team, p?.position,
-        p?.bats || p?.throws ? `B/T ${p?.bats ?? '?'}/${p?.throws ?? '?'}` : null].filter(Boolean).join(' Â· ');
+        p?.bats || p?.throws ? `B/T ${p?.bats ?? '?'}/${p?.throws ?? '?'}` : null].filter(Boolean).join(' · ');
 
     return (
         <div className="lab-modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
@@ -77,9 +77,9 @@ export default function PlayerModal({ sport, playerId, name, kind: kind0, season
                     <div className="lab-modal-avatar" aria-hidden="true">{(p?.name ?? name).split(' ').map(w => w[0]).slice(0, 2).join('')}</div>
                     <div className="lab-modal-who">
                         <h2 id="lab-modal-title">{p?.name ?? name}</h2>
-                        <div className="lab-muted">{info || 'Â '}</div>
+                        <div className="lab-muted">{info || '\u00a0'}</div>
                     </div>
-                    <button className="lab-modal-close" onClick={onClose} aria-label="Close">Ã—</button>
+                    <button className="lab-modal-close" onClick={onClose} aria-label="Close">×</button>
                 </div>
 
                 <div className="lab-controls lab-modal-controls">
@@ -110,7 +110,7 @@ export default function PlayerModal({ sport, playerId, name, kind: kind0, season
                 {!error && data && !ki && <div className="lab-muted">No {seasonTypeOptions(sport).find(o => o.value === stype)?.label.toLowerCase()} games on record.</div>}
                 {ki && (
                     <>
-                        <h3 className="lab-modal-h">By season{busy ? <span className="lab-muted"> Â· loadingâ€¦</span> : null}</h3>
+                        <h3 className="lab-modal-h">By season{busy ? <span className="lab-muted"> · loading…</span> : null}</h3>
                         <div className="lab-table-wrap lab-modal-table">
                             <table className="lab-table lab-stats">
                                 <thead>
@@ -157,7 +157,7 @@ export default function PlayerModal({ sport, playerId, name, kind: kind0, season
                                         <tr key={`${g.date}-${i}`}>
                                             <td>{shortDate(g.date)}{TYPE_TAG[g.type] ? <span className="lab-tag" title={g.type === 'playin' ? 'Play-in' : 'Playoffs'}>{TYPE_TAG[g.type]}</span> : null}</td>
                                             <td>{g.home ? 'vs' : '@'} {g.opp ?? '?'}</td>
-                                            <td className={g.result === 'W' ? 'pos' : g.result === 'L' ? 'neg' : ''}>{g.result ? `${g.result} ${g.score}` : 'â€”'}</td>
+                                            <td className={g.result === 'W' ? 'pos' : g.result === 'L' ? 'neg' : ''}>{g.result ? `${g.result} ${g.score}` : '—'}</td>
                                             {cols.map(c => <td key={c.key} className="num">{formatStat(g[c.key] as number | string | null, { ...c, scaled: false })}</td>)}
                                         </tr>
                                     ))}
@@ -165,10 +165,10 @@ export default function PlayerModal({ sport, playerId, name, kind: kind0, season
                                 </tbody>
                             </table>
                         </div>
-                        <div className="lab-fine">{data!.log.length} games Â· {data!.label} Â· newest first. Season rates (FG%, AVG, ERA, SV%â€¦) come from the summed columns, so per-game mode leaves them unchanged.</div>
+                        <div className="lab-fine">{data!.log.length} games · {data!.label} · newest first. Season rates (FG%, AVG, ERA, SV%…) come from the summed columns, so per-game mode leaves them unchanged.</div>
                     </>
                 )}
-                {!data && busy && <div className="lab-muted">Loadingâ€¦</div>}
+                {!data && busy && <div className="lab-muted">Loading…</div>}
             </div>
         </div>
     );
