@@ -157,6 +157,34 @@ body.brand-dark .layout-content { background: var(--sbl-bg); }
 .lab-coverage { border-top: 1px solid var(--sbl-line); padding-top: 10px; margin-top: 18px; }
 @media (max-width: 700px) { .lab-market { grid-column: span 1; } .sbl-brand { width: 100%; } }
 
+/* --- stats table: player names open the player card (2026-10-09) --- */
+.lab-player-link { background: none; border: none; padding: 0; margin: 0; font: inherit; font-weight: 700; color: var(--sbl-text); cursor: pointer; text-align: left; }
+.lab-player-link:hover, .lab-player-link:focus-visible { color: var(--sbl-lime); text-decoration: underline; outline: none; }
+.lab-modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(1, 4, 9, 0.72); display: flex; align-items: flex-start; justify-content: center; padding: 5vh 16px; overflow-y: auto; }
+.lab-modal { position: relative; width: 100%; max-width: 1100px; background: var(--sbl-bg); color: var(--sbl-text); border: 1px solid var(--sbl-border); border-radius: 12px; padding: 18px 20px 20px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6); box-sizing: border-box; outline: none; }
+.lab-modal-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.lab-modal-avatar { flex: 0 0 52px; height: 52px; border-radius: 50%; background: var(--sbl-panel-2); border: 2px solid var(--sbl-lime); color: var(--sbl-lime); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; }
+.lab-modal-who { flex: 1; min-width: 0; }
+.lab-modal-who h2 { margin: 0 0 2px; font-size: 22px; line-height: 1.2; color: var(--sbl-text); }
+.lab-modal-close { align-self: flex-start; background: none; border: 1px solid var(--sbl-border); color: var(--sbl-muted); border-radius: 8px; width: 34px; height: 34px; font-size: 22px; line-height: 1; cursor: pointer; padding: 0; }
+.lab-modal-close:hover { color: var(--sbl-text); border-color: var(--sbl-muted); }
+.lab-modal-controls { margin-bottom: 10px; }
+.lab-modal-h { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--sbl-muted); margin: 14px 0 8px; font-weight: 700; }
+.lab-log-head .lab-modal-h { margin: 6px 0 0; }
+.lab-modal-table { max-height: 42vh; }
+.lab-modal .lab-table tfoot td { background: var(--sbl-panel-2); border-top: 1px solid var(--sbl-border); }
+.lab-table tr.lab-row-on td { background: var(--sbl-panel-2); }
+.lab-cell-link { padding: 0; }
+.lab-inline-field { flex-direction: row; align-items: center; gap: 8px; }
+.lab-inline-field select { padding: 4px 8px; }
+.lab-tag { display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 700; color: var(--sbl-gold); border: 1px solid var(--sbl-gold); border-radius: 4px; padding: 0 4px; line-height: 1.4; }
+@media (max-width: 600px) {
+    .lab-modal-backdrop { padding: 0; }
+    .lab-modal { min-height: 100%; border-radius: 0; border: none; padding: 14px 16px 20px; }
+    .lab-modal-who h2 { font-size: 19px; }
+    .lab-inline-field { flex: 0 0 auto; }
+}
+
 /* --- free-tier meter + price check (2026-10-07) --- */
 .lab-free-chip { display: inline-block; font-size: 12px; color: var(--sbl-text-2); background: var(--sbl-panel); border: 1px solid var(--sbl-border); border-radius: 999px; padding: 3px 10px; margin: 6px 8px 6px 0; }
 .lab-free-chip.none { border-color: var(--sbl-gold); color: var(--sbl-gold); }

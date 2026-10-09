@@ -7,7 +7,8 @@ export const SPORTS: Sport[] = ['nba', 'mlb', 'nfl', 'nhl'];
 
 export interface SeasonInfo { season: number; label: string; games: number }
 export interface PropStat { key: string; label: string; kind: string }
-export interface ColumnInfo { key: string; label: string; pct?: boolean; dp?: number | null; scaled?: boolean }
+// scaled: this value is already per game; total: a season total the page may divide by GP
+export interface ColumnInfo { key: string; label: string; pct?: boolean; dp?: number | null; scaled?: boolean; total?: boolean }
 
 // Which games a line or a hit rate counts (game_types.STYPES on the server). 'regular' is the
 // season line league sites show; 'postseason' is the playoffs plus the NBA play-in.
@@ -127,8 +128,23 @@ export function isLimit(e: unknown): boolean {
 
 export interface TableRow { player_id: string; name: string; position: string | null; team: string | null; games: number; [k: string]: number | string | null }
 export interface TableResult {
-    sport: Sport; season: number; label: string; kind: string; per: 'totals' | 'per_game'; stype?: SeasonType;
+    sport: Sport; season: number; label: string; kind: string; per: 'totals' | 'per_game'; stype?: SeasonType; opponent?: string | null;
     columns: ColumnInfo[]; sort: string; desc: boolean; limit: number; offset: number; total: number; rows: TableRow[];
+}
+
+// The stats table's player pop-up (queries.player_card): a line per season and career for
+// every table the player appears in (totals), and one season's box scores.
+export interface SeasonLine { season: number; label: string; games: number; team: string | null; [k: string]: number | string | null }
+export interface CardKind { key: string; label: string; columns: ColumnInfo[]; seasons: SeasonLine[]; career: { games: number; team: string | null; [k: string]: number | string | null } }
+export interface BoxRow { date: string; type: string; home: boolean; opp: string | null; result: 'W' | 'L' | 'T' | null; score: string | null; [k: string]: number | string | boolean | null }
+export interface PlayerCard {
+    sport: Sport; stype: SeasonType;
+    player: { player_id: string; name: string; position: string | null; bats: string | null; throws: string | null; team: string | null; team_name: string | null };
+    kinds: CardKind[]; kind: string | null; season: number | null; label: string | null; log: BoxRow[];
+}
+
+export function fetchPlayer(p: { sport: Sport; player_id: string; kind?: string; season?: number; stype: SeasonType }): Promise<PlayerCard> {
+    return get<PlayerCard>('player', p);
 }
 
 export class LabError extends Error {
@@ -174,7 +190,7 @@ export function fetchProp(p: { sport: Sport; player_id: string; stat: string; li
     return get<PropResult>('prop', p);
 }
 
-export function fetchTable(p: { sport: Sport; season: number; kind?: string; per: 'totals' | 'per_game'; team?: string; position?: string; min_games?: number; sort?: string; desc?: boolean; limit?: number; offset?: number; q?: string; stype?: SeasonType }): Promise<TableResult> {
+export function fetchTable(p: { sport: Sport; season: number; kind?: string; per: 'totals' | 'per_game'; team?: string; position?: string; min_games?: number; sort?: string; desc?: boolean; limit?: number; offset?: number; q?: string; stype?: SeasonType; opponent?: string }): Promise<TableResult> {
     return get<TableResult>('table', p);
 }
 
