@@ -65,8 +65,8 @@ export interface Ladder {
 export const LABEL_TEXT: Record<RungLabel, string> = { sharp: 'sharp', anchored: 'sharp-anchored', estimate: 'estimate' };
 export const LABEL_HELP: Record<RungLabel, string> = {
     sharp: 'The main line: the sharp consensus price itself, vig removed.',
-    anchored: 'An alternate line priced from the books’ ladder, anchored to the sharp price at the main line. Checked against results.',
-    estimate: 'A deep tail or a thin quote: the anchor can’t correct a shape every book shares out here. Treat as a guide.',
+    anchored: 'An alternate line the books put at 25–75%, priced from their ladder and anchored to the sharp price at the main line. Checked against results.',
+    estimate: 'A longshot or heavy-favorite line (outside 25–75%), or one between quoted lines. Out here a point of probability is several points of EV, so no edge is shown until results prove the pricing.',
 };
 
 export function fetchLadder(p: { sport: Sport; player: string; stat: string; line?: number | null }): Promise<Ladder & { typed?: FairResult | null }> {
