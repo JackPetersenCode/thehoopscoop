@@ -63,7 +63,13 @@ export default function Pro() {
                         {' '}<button className="pro-link-button" onClick={logout}>log out</button>
                     </p>
                 ) : (
-                    <a className="pro-button" href="/api/DiscordAuth/login">Log in with Discord</a>
+                    <>
+                        <a className="pro-button" href="/api/DiscordAuth/login">Log in with Discord</a>
+                        <p className="pro-consent">
+                            By logging in you confirm you are 21+ and agree to the <a href="/terms">Terms</a> and
+                            {' '}<a href="/privacy">Privacy Policy</a>. We receive your Discord ID, name and server roles — never your email or card.
+                        </p>
+                    </>
                 )}
                 {claims && !claims.pro && (
                     <p>
@@ -87,7 +93,8 @@ export default function Pro() {
 
             <p className="pro-fine">
                 Tools and data, not advice. Cancel any time; a month you did not use is refunded on request.
-                21+. Gambling problem? Call 1-800-GAMBLER.
+                21+. Gambling problem? Call <a href="tel:18004262537">1-800-GAMBLER</a>.
+                {' '}<a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>.
             </p>
         </div>
     );
