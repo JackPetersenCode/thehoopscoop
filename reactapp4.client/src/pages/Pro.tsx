@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { captureTokenFromHash, currentClaims, DISCORD_INVITE, fetchProStatus, PICKS_SITE, ProStatus, setProToken } from '../auth/ProAuth';
+import { captureTokenFromHash, currentClaims, DISCORD_INVITE, fetchProStatus, PICKS_SITE, ProStatus, setProToken, WHOP_URL } from '../auth/ProAuth';
 import useBrandTheme, { BRAND_LOGO } from '../lab/useBrandTheme';
 
 const ERRORS: Record<string, string> = {
@@ -72,10 +72,20 @@ export default function Pro() {
                     </>
                 )}
                 {claims && !claims.pro && (
-                    <p>
-                        Subscribe in the Discord (Server Settings → Server Subscriptions → Lab Pro), then log in again here.
-                        {' '}<a href={DISCORD_INVITE}>Join the Discord</a>
-                    </p>
+                    WHOP_URL ? (
+                        <p>
+                            <a className="pro-button" href={WHOP_URL} target="_blank" rel="noopener">Subscribe to Lab Pro →</a>
+                            <span className="pro-consent" style={{ display: 'block' }}>
+                                Billed through Whop; it gives your Discord account the Lab Pro role within a minute. Then log in again here.
+                                {!claims.member && <> You need to be in the Discord first: <a href={DISCORD_INVITE}>join</a>.</>}
+                            </span>
+                        </p>
+                    ) : (
+                        <p>
+                            Lab Pro subscriptions open soon (billed through Whop). Members hear first in the Discord.
+                            {' '}<a href={DISCORD_INVITE}>Join the Discord</a>
+                        </p>
+                    )
                 )}
                 {claims?.pro && (
                     <p>Open the tools: <Link to="/lab">The Lab (NBA · MLB · NFL · NHL, every season)</Link> · classic <Link to="/NBA">NBA</Link> / <Link to="/MLB">MLB</Link></p>
