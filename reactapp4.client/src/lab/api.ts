@@ -164,9 +164,11 @@ async function get<T>(path: string, params: Record<string, unknown>, attempt = 0
     try {
         const r = await axios.get(`/api/lab/${path}`, { params: clean });
         return r.data as T;
-    } catch (e: any) {
-        const status = e?.response?.status ?? 0;
-        const detail = e?.response?.data?.detail ?? e?.response?.data?.message;
+    } catch (e: unknown) {
+        const res = axios.isAxiosError(e) ? e.response : undefined;
+        const status = res?.status ?? 0;
+        const body = (res?.data ?? {}) as { detail?: unknown; message?: unknown };
+        const detail = body.detail ?? body.message;
         if (attempt === 0 && (status === 0 || (TRANSIENT.has(status) && detail === undefined))) {
             await sleep(1200);
             return get<T>(path, params, 1);
@@ -192,6 +194,39 @@ export function fetchProp(p: { sport: Sport; player_id: string; stat: string; li
 
 export function fetchTable(p: { sport: Sport; season: number; kind?: string; per: 'totals' | 'per_game'; team?: string; position?: string; min_games?: number; sort?: string; desc?: boolean; limit?: number; offset?: number; q?: string; stype?: SeasonType; opponent?: string }): Promise<TableResult> {
     return get<TableResult>('table', p);
+}
+
+// --- the Pro desk: what the Pro Discord channel gets, on the website (2026-10-12) ---------
+// Built on the server by the same functions as the Discord posts (lab/prodesk.py), so the
+// page and the channel always show the same numbers. Lab Pro only.
+export type Tier = 'proven' | 'edge' | 'price' | 'model' | 'unproven' | 'efficient';
+export interface Signal {
+    sport: Sport; book: string; player: string; stat: string; line: number; side: 'OVER' | 'UNDER';
+    price: number; fair: number | null; ev: number; tier: Tier; matchup: string | null;
+    cat_n: number; cat_clv: number | null; cat_roi: number | null;
+}
+export interface PriceGap { sport: Sport; player: string; stat: string; line: number; side: string; book: string; best: number; worst: number; edge: number; n_books: number }
+export interface SharpMove { sport: Sport; book: string; player: string; stat: string; line: number; side: string; open: number; now: number; move: number; toward_us: boolean; price: number; recommended: boolean }
+export interface SheetRow {
+    sport: Sport; player: string; stat: string; line: number; side: string; hits: number; games: number; hit_rate: number;
+    fair: number; best: [number, string]; ev: number; mispriced: boolean; matchup: string; last: (number | null)[];
+}
+export interface BoardRow {
+    rank: number; kind: 'entry' | 'single'; sport: string; book: string; label: string; payout: number; p: number; stake: number;
+    tier: Tier; starts_at: string | null; conviction: boolean; conviction_stake: number | null; started: boolean;
+}
+export interface AlertRow { at: string; sport: string; market: string; player: string; stat: string; side: string; line: number | null; book: string; best: number; worst: number; edge: number; n_books: number; game_date: string }
+export interface ProDesk {
+    date: string; generated: string;
+    signals: Signal[]; prices: PriceGap[]; moves: SharpMove[]; sheet: SheetRow[];
+    board: { rows: BoardRow[]; record: { n: number; wins: number; losses: number; roi: number | null; clv_pos: number | null } };
+    alerts: AlertRow[];
+    posted: Record<'signals' | 'prices' | 'moves' | 'sheet', string | null>;
+    limits: Record<'signals' | 'prices' | 'moves' | 'sheet', number>;
+    note: string;
+}
+export function fetchProDesk(fresh = false): Promise<ProDesk> {
+    return get<ProDesk>('pro/desk', fresh ? { fresh: true } : {});
 }
 
 export function american(dec: number): string {

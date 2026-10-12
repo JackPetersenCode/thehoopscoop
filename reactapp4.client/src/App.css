@@ -162,6 +162,20 @@ body.brand-dark .layout-content { background: var(--sbl-bg); }
 .lab-coverage { border-top: 1px solid var(--sbl-line); padding-top: 10px; margin-top: 18px; }
 @media (max-width: 700px) { .lab-market { grid-column: span 1; } .sbl-brand { width: 100%; } }
 
+/* --- the Pro desk (2026-10-12): the Pro Discord channel's content on the site --- */
+.lab-desk-section { margin: 18px 0 26px; }
+.lab-desk-h { font-size: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--sbl-gold); margin: 0; font-weight: 800; }
+.lab-desk-h3 { font-size: 13px; color: var(--sbl-text); margin: 12px 0 6px; font-weight: 700; }
+.lab-desk-list { list-style: none; margin: 0; padding: 0; }
+.lab-desk-list li { padding: 8px 10px; border: 1px solid var(--sbl-border); border-radius: 8px; background: var(--sbl-panel); margin-bottom: 6px; font-size: 13px; line-height: 1.5; }
+.lab-desk .lab-table-wrap { max-height: 56vh; }
+.lab-tier { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; border-radius: 999px; padding: 2px 8px; border: 1px solid var(--sbl-border); color: var(--sbl-muted); }
+.lab-tier-proven { border-color: var(--sbl-green); color: var(--sbl-green); }
+.lab-tier-edge { border-color: var(--sbl-lime); color: var(--sbl-lime); }
+.lab-tier-price { border-color: var(--sbl-gold); color: var(--sbl-gold); }
+.lab-tier-model { border-color: var(--sbl-blue); color: var(--sbl-blue); }
+.lab-tier-efficient { border-color: var(--sbl-dim); color: var(--sbl-dim); }
+
 /* --- stats table: player names open the player card (2026-10-09) --- */
 .lab-player-link { background: none; border: none; padding: 0; margin: 0; font: inherit; font-weight: 700; color: var(--sbl-text); cursor: pointer; text-align: left; }
 .lab-player-link:hover, .lab-player-link:focus-visible { color: var(--sbl-lime); text-decoration: underline; outline: none; }
