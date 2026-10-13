@@ -6,7 +6,9 @@ import { american, BOOK, fetchProDesk, LabError, pct, ProDesk as Desk, Tier } fr
 // builds it with the same functions as the Discord posts (lab/prodesk.py), so the numbers
 // here are the numbers in #lab-pro. Discord keeps the push; this page keeps the record.
 const REFRESH_MS = 5 * 60 * 1000;
-const TIER_LABEL: Record<Tier, string> = { proven: 'proven', edge: 'edge', price: 'price', model: 'model', unproven: 'unproven', efficient: 'efficient' };
+// the tier is the verdict of the one category gate: proven = above the bar, efficient = enough
+// plays and no edge, unproven = too few plays to judge. 'edge' survives only on older rows.
+const TIER_LABEL: Record<Tier, string> = { proven: 'above the bar', edge: 'edge', price: 'price', model: 'model', unproven: 'unproven', efficient: 'below the bar' };
 const EV_CAP = 0.25;
 
 const bookName = (b: string) => BOOK[b] ?? (b ? b[0].toUpperCase() + b.slice(1) : '');
@@ -73,7 +75,7 @@ export default function ProDesk() {
             </div>
 
             <Section id="scanner" heading="Scanner" count={desk.signals.length} posted={desk.posted.signals}
-                fine="Every flagged +EV play today whose game has not started, in the ranker's order, with the category's own record. Categories the record has shown to be efficient are left out. Scanner output, not picks.">
+                fine="Every flagged +EV play today whose game has not started, in the ranker's order, with the category's own record. 'Above the bar' means the category has 40+ settled plays, a realized ROI of 2% or more, no negative closing-line value, and an anchor that does not overstate it; 'below the bar' means it has the plays and fails; 'unproven' means too few plays to judge. Scanner output, not picks.">
                 <div className="lab-table-wrap">
                     <table className="lab-table lab-stats">
                         <thead><tr><th>Tier</th><th>Play</th><th>Book</th><th className="num">Price</th><th className="num">Fair</th><th className="num">EV</th><th className="num">Play to</th><th>Category record</th></tr></thead>
