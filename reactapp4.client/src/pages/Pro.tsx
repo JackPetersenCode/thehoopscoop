@@ -74,7 +74,7 @@ export default function Pro() {
                 )}
                 {claims && !claims.pro && (
                     <p>
-                        <Link className="pro-button" to="/lab">Try the Lab free →</Link>
+                        <Link className="lab-cta" to="/lab">Try the Lab free →</Link>
                         <span className="pro-consent" style={{ display: 'block' }}>
                             3 prop-tool lookups and 3 price checks today, the same tools and numbers as Pro. The stats tables and the Pro desk are Lab Pro.
                         </span>
@@ -97,7 +97,12 @@ export default function Pro() {
                     )
                 )}
                 {claims?.pro && (
-                    <p>Open the tools: <Link to="/lab">The Lab (NBA · MLB · NFL · NHL, every season)</Link></p>
+                    <p>
+                        <Link className="lab-cta" to="/lab">Open the Lab →</Link>
+                        <span className="pro-consent" style={{ display: 'block' }}>
+                            Prop tool, price check, stats tables and the Pro desk. NBA · MLB · NFL · NHL, every season, unlimited.
+                        </span>
+                    </p>
                 )}
             </div>
 
