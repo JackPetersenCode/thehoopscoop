@@ -29,7 +29,12 @@ namespace ReactApp4.Server.Controllers
     {
         private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
         private static readonly string[] OpenPaths = { "health", "meta", "players" };
-        private static readonly string[] MeteredPaths = { "prop", "fair", "parlay", "log", "usage" };
+        // The free tools, each metered by the Lab API (3 distinct lookups a day per pool):
+        // the prop tool, and the price-check family -- a fair price at a line, the whole
+        // ladder when no line is given, a parlay slip, a game log. "ladder" was missing until
+        // 2026-10-15, so "Show the ladder" answered 403 to a free member while the header
+        // still promised 3 free lookups. Anything else past the open paths is Lab Pro.
+        private static readonly string[] MeteredPaths = { "prop", "fair", "ladder", "parlay", "log", "usage" };
         private readonly IConfiguration _cfg;
 
         public LabController(IConfiguration cfg)
@@ -55,7 +60,7 @@ namespace ReactApp4.Server.Controllers
                 if (!authed)
                     return StatusCode(401, new { error = "login_required", message = "Log in with Discord: free members get 3 lookups a day; Lab Pro is unlimited." });
                 if (!MeteredPaths.Contains(head) && !pro)
-                    return StatusCode(403, new { error = "pro_required", message = "Lab Pro members only. Subscribe in the Discord." });
+                    return StatusCode(403, new { error = "pro_required", message = "Lab Pro members only. Subscribe at sportsbettinglab.bet/pro." });
             }
 
             var url = baseUrl + "/lab/" + path + Request.QueryString.Value;
