@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { american, BOOK, fetchProDesk, LabError, pct, ProDesk as Desk, Tier } from './api';
+import { DeskPreview, ProLocked } from './ProLocked';
 
 // The Pro desk: everything the Pro Discord channel receives, on the website. The server
 // builds it with the same functions as the Discord posts (lab/prodesk.py), so the numbers
@@ -49,14 +49,13 @@ export default function ProDesk() {
     }, [load]);
 
     if (error?.status === 403 || error?.status === 401) {
+        // a non-member: the offer over a blurred PLACEHOLDER desk. `desk` is null here -- the
+        // server answered 403, so no real row exists on the page to un-blur.
         return (
-            <div className="lab-limit">
-                <h3>The Pro desk is for Lab Pro members</h3>
-                <p>Everything the Pro Discord channel gets, here on the site: the scanner every cycle, the full best-price,
-                sharp-move and hit-rate lists, the ranked board and the alert log.</p>
-                <p><b>$4.99/month or $29/year</b> · founding rate <b>$2.99/month locked for life</b> (first 100).</p>
-                <Link className="lab-cta" to="/pro">{error.status === 401 ? 'Log in with Discord →' : 'Go unlimited with Lab Pro →'}</Link>
-            </div>
+            <ProLocked status={error.status} title="The Pro desk is for Lab Pro members"
+                blurb="Everything the Pro Discord channel gets, here on the site: the scanner every cycle, the full best-price, sharp-move and hit-rate lists, the ranked board and the alert log.">
+                <DeskPreview />
+            </ProLocked>
         );
     }
     if (error) return <div className="lab-error lab-error-big">{error.message}</div>;

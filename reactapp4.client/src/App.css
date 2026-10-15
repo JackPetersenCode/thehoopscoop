@@ -208,6 +208,15 @@ body.brand-dark .layout-content { background: var(--sbl-bg); }
 .lab-free-chip { display: inline-block; font-size: 12px; color: var(--sbl-text-2); background: var(--sbl-panel); border: 1px solid var(--sbl-border); border-radius: 999px; padding: 3px 10px; margin: 6px 8px 6px 0; }
 .lab-free-chip.none { border-color: var(--sbl-gold); color: var(--sbl-gold); }
 .lab-free-chip a { color: var(--sbl-lime); }
+/* A Lab Pro surface for a non-member: a blurred placeholder preview under the offer.
+   The blurred layer is inert (no pointer events, no selection, aria-hidden in the markup)
+   and holds generated placeholder rows only -- the server never sent the real data. */
+.lab-locked { position: relative; min-height: 420px; }
+.lab-locked-blur { filter: blur(7px); opacity: 0.75; pointer-events: none; user-select: none; -webkit-user-select: none; overflow: hidden; max-height: 78vh; }
+.lab-locked-blur .lab-table-wrap { max-height: none; overflow: hidden; }
+.lab-locked-card { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding: 48px 16px 16px; }
+.lab-locked-card .lab-limit { margin: 0; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); width: 100%; }
+@media (max-width: 640px) { .lab-locked-card { padding-top: 24px; } .lab-locked { min-height: 360px; } }
 .lab-limit { border: 1px solid var(--sbl-lime); border-radius: 10px; background: var(--sbl-panel); padding: 18px 20px; margin: 14px 0; max-width: 560px; }
 .lab-limit h3 { margin: 0 0 8px; color: var(--sbl-lime); font-size: 1.15rem; }
 .lab-limit p { margin: 6px 0; color: var(--sbl-text-2); font-size: 14px; }

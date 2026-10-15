@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ColumnInfo, fetchTable, LabError, SeasonType, seasonTypeOptions, Sport, SportMeta, TableResult, TableRow } from './api';
 import PlayerModal from './PlayerModal';
+import { LockStatus, ProLocked, StatsPreview } from './ProLocked';
 
 // Season totals or per-game averages for every player, every column of the box table,
 // sorted on the server by any column. Four sports, every season with box scores. Defaults
@@ -45,6 +46,9 @@ export default function StatsTable({ sport, meta }: { sport: Sport; meta: SportM
     const [data, setData] = useState<TableResult | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    // 401/403 from the server: not an error, a surface this member does not have. The table
+    // shows a blurred placeholder under the offer (ProLocked) instead of a red line.
+    const [locked, setLocked] = useState<LockStatus | null>(null);
 
     useEffect(() => { setSeason(meta.seasons[0]?.season ?? 0); setKind(meta.kinds[0]?.key ?? ''); setTeam(''); setOpponent(''); setSort(undefined); setOffset(0); setData(null); setOpen(null); }, [sport, meta]);
     useEffect(() => { setOffset(0); }, [season, stype, kind, per, team, opponent, position, minGames, q, sort, desc]);
@@ -55,8 +59,12 @@ export default function StatsTable({ sport, meta }: { sport: Sport; meta: SportM
         setBusy(true); setError(null);
         const t = window.setTimeout(() => {
             fetchTable({ sport, season, kind, per, team: team || undefined, opponent: opponent || undefined, position: position || undefined, min_games: Number(minGames) || 1, sort, desc, limit: PAGE, offset, q: q || undefined, stype })
-                .then(r => { if (alive) setData(r); })
-                .catch((e: LabError) => { if (alive) setError(e.status === 401 ? 'Log in with Discord to use the Lab.' : e.status === 403 ? 'Lab Pro members only.' : e.message); })
+                .then(r => { if (alive) { setData(r); setLocked(null); } })
+                .catch((e: LabError) => {
+                    if (!alive) return;
+                    if (e.status === 401 || e.status === 403) { setLocked(e.status); setData(null); }
+                    else setError(e.message);
+                })
                 .finally(() => { if (alive) setBusy(false); });
         }, 150);
         return () => { alive = false; window.clearTimeout(t); };
@@ -138,6 +146,12 @@ export default function StatsTable({ sport, meta }: { sport: Sport; meta: SportM
             </div>
 
             {error && <div className="lab-error">{error}</div>}
+            {locked && (
+                <ProLocked status={locked} title="The stats tables are for Lab Pro members"
+                    blurb="Every player, every season with box scores, every column of the box table: NBA box, advanced, four-factors, scoring, misc and lineups; MLB batting and pitching with splits; NHL skaters and goalies; NFL. Totals or per game, filterable by team, opponent and position, sortable on any column, with a season-by-season card and game log for every player.">
+                    <StatsPreview sport={sport} />
+                </ProLocked>
+            )}
             {data && (
                 <>
                     <div className="lab-log-head">
