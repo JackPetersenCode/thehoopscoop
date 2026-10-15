@@ -158,17 +158,36 @@ export class LabError extends Error {
 const TRANSIENT = new Set([502, 503, 504]);
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
+// --- the free allowance, kept current across the page -------------------------------------
+// The server meters two pools (3 distinct lookups a day each): 'prop' for the prop tool and
+// 'inquiry' for the price-check family. Every metered answer carries `free_left`, and a 429
+// names its pool. Both are announced here, from the one place every Lab call passes through,
+// so the header chip follows the tools instead of the number it fetched when the tab opened --
+// on 2026-10-15 it still read "3 free lookups left" beside a tool that had just said 0.
+export type Pool = 'inquiry' | 'prop';
+export const POOL_OF: Record<string, Pool> = { prop: 'prop', fair: 'inquiry', ladder: 'inquiry', parlay: 'inquiry', log: 'inquiry' };
+export const POOL_LABEL: Record<Pool, string> = { prop: 'prop lookup', inquiry: 'price check' };
+export const USAGE_EVENT = 'lab-usage';
+export interface UsageDetail { pool: Pool; left: number }
+export function announceUsage(pool: Pool, left: number): void {
+    window.dispatchEvent(new CustomEvent<UsageDetail>(USAGE_EVENT, { detail: { pool, left } }));
+}
+
 async function get<T>(path: string, params: Record<string, unknown>, attempt = 0): Promise<T> {
     const clean: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') clean[k] = v;
+    const pool = POOL_OF[path.split('/')[0]];
     try {
         const r = await axios.get(`/api/lab/${path}`, { params: clean });
+        const left = (r.data as { free_left?: unknown })?.free_left;
+        if (pool && typeof left === 'number') announceUsage(pool, left);
         return r.data as T;
     } catch (e: unknown) {
         const res = axios.isAxiosError(e) ? e.response : undefined;
         const status = res?.status ?? 0;
         const body = (res?.data ?? {}) as { detail?: unknown; message?: unknown };
         const detail = body.detail ?? body.message;
+        if (status === 429 && pool) announceUsage(pool, 0);
         if (attempt === 0 && (status === 0 || (TRANSIENT.has(status) && detail === undefined))) {
             await sleep(1200);
             return get<T>(path, params, 1);

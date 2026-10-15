@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchMeta, fetchUsage, LabError, Meta, Sport, SPORTS, UsageInfo } from '../lab/api';
+import { fetchMeta, fetchUsage, LabError, Meta, POOL_LABEL, Sport, SPORTS, USAGE_EVENT, UsageDetail, UsageInfo } from '../lab/api';
 import PriceCheck from '../lab/PriceCheck';
 import ProDesk from '../lab/ProDesk';
 import PropTool from '../lab/PropTool';
@@ -30,12 +30,22 @@ export default function Lab() {
         fetchMeta().then(setMeta).catch((e: LabError) => setError(e.status === 401 ? 'Log in with Discord to use the Lab — free members get 3 lookups a day.' : e.status === 403 ? 'Lab Pro members only.' : e.status === 503 ? 'The Lab API is not switched on for this site yet.' : e.message));
     }, []);
     useEffect(() => { try { localStorage.setItem('lab_sport', sport); localStorage.setItem('lab_mode', mode); } catch { /* ignore */ } }, [sport, mode]);
-    // refresh the allowance chip whenever the tool changes; each tool's own answers keep it
-    // current between switches via free_left
+    // refresh the allowance chip whenever the tool changes, and follow every metered answer
+    // in between (api.ts announces each tool's free_left and every 429), so the chip can
+    // never disagree with the notice the tool itself just showed
     useEffect(() => { fetchUsage().then(setUsage).catch(() => setUsage(null)); }, [mode]);
+    useEffect(() => {
+        const onUsage = (ev: Event) => {
+            const { pool, left } = (ev as CustomEvent<UsageDetail>).detail;
+            setUsage(u => u?.metered && u.left ? { ...u, left: { ...u.left, [pool]: left } } : u);
+        };
+        window.addEventListener(USAGE_EVENT, onUsage);
+        return () => window.removeEventListener(USAGE_EVENT, onUsage);
+    }, []);
 
     const sm = meta?.sports[sport];
-    const left = usage?.metered && usage.left ? usage.left[mode === 'check' ? 'inquiry' : 'prop'] : null;
+    const pool = mode === 'check' ? 'inquiry' : 'prop';
+    const left = usage?.metered && usage.left ? usage.left[pool] : null;
 
     return (
         <div className="lab-page">
@@ -59,7 +69,7 @@ export default function Lab() {
                 </nav>
                 <div className="lab-links">
                     {usage?.metered && (mode === 'prop' || mode === 'check') && left != null && (
-                        <span className={`lab-free-chip ${left === 0 ? 'none' : ''}`}>{left} free lookup{left === 1 ? '' : 's'} left · <Link to="/pro">Pro is unlimited</Link></span>
+                        <span className={`lab-free-chip ${left === 0 ? 'none' : ''}`}>{left} free {POOL_LABEL[pool]}{left === 1 ? '' : 's'} left today · <Link to="/pro">Pro is unlimited</Link></span>
                     )}
                     <Link to="/NBA">classic NBA</Link> · <Link to="/MLB">classic MLB</Link> · <Link to="/pro">account</Link> · <a href="https://sportsbettinglab.bet">free picks</a>
                 </div>
