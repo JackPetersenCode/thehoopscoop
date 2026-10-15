@@ -45,7 +45,9 @@ body.brand-dark .layout-content { background: var(--sbl-bg); }
 .pro-lede b { color: var(--sbl-gold); }
 .pro-lede a { color: var(--sbl-blue); }
 .pro-status { margin: 1rem 0 1.5rem; padding: 1rem 1.2rem; background: var(--sbl-panel); border: 1px solid var(--sbl-border); border-left: 3px solid var(--sbl-lime); border-radius: 10px; }
-.pro-status a:not(.pro-button) { color: var(--sbl-blue); }
+.pro-status a:not(.pro-button):not(.lab-cta) { color: var(--sbl-blue); }
+/* the lime Lab button keeps its dark text inside the status card: the link colour above must not win */
+.pro-status .lab-cta, .pro-status .lab-cta:hover { color: var(--sbl-bg); }
 /* "Log in with Discord" keeps Discord's own blurple: it is their button */
 .pro-button { display: inline-block; padding: 0.7rem 1.2rem; border-radius: 8px; background: #5865F2; color: #fff; font-weight: 600; text-decoration: none; }
 .pro-button:hover { background: #4752c4; color: #fff; }
