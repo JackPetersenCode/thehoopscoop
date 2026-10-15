@@ -98,6 +98,9 @@ body.brand-dark .layout-content { background: var(--sbl-bg); }
 .lab-field-narrow { min-width: 96px; flex: 0 1 130px; max-width: 150px; }
 /* Phones: the player search takes its own row, everything else pairs up two per row. */
 @media (max-width: 600px) {
+    /* the tab strips: let the buttons wrap and tighten them so a label stays on one line */
+    .lab-tabs { flex-wrap: wrap; }
+    .lab-tabs button { padding: 7px 10px; font-size: 12px; white-space: nowrap; }
     .lab-field, .lab-field-wide { flex: 1 1 100%; max-width: none; }
     .lab-field-narrow { flex: 1 1 40%; max-width: none; min-width: 0; }
 }
