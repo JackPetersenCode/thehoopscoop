@@ -71,7 +71,7 @@ export default function Lab() {
                     {usage?.metered && (mode === 'prop' || mode === 'check') && left != null && (
                         <span className={`lab-free-chip ${left === 0 ? 'none' : ''}`}>{left} free {POOL_LABEL[pool]}{left === 1 ? '' : 's'} left today · <Link to="/pro">Pro is unlimited</Link></span>
                     )}
-                    <Link to="/NBA">classic NBA</Link> · <Link to="/MLB">classic MLB</Link> · <Link to="/pro">account</Link> · <a href="https://sportsbettinglab.bet">free picks</a>
+                    <Link to="/pro">account</Link> · <a href="https://sportsbettinglab.bet">free picks</a>
                 </div>
             </header>
 
