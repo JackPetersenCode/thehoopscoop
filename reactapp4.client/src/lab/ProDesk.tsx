@@ -61,7 +61,6 @@ export default function ProDesk() {
     if (error) return <div className="lab-error lab-error-big">{error.message}</div>;
     if (!desk) return <div className="lab-empty">Loading the desk…</div>;
 
-    const rec = desk.board.record;
     const conviction = desk.board.rows.filter(r => r.conviction && !r.started);
 
     return (
@@ -98,9 +97,6 @@ export default function ProDesk() {
 
             <Section id="board" heading="Ranked board" count={desk.board.rows.length}
                 fine="Everything that cleared the bar today, ranked by expected bankroll growth; stakes are quarter-Kelly. The same board the free picks site shows, with the stake column.">
-                <p className="lab-muted">
-                    {rec.n ? <>Verified record: <b>{rec.wins}-{rec.losses}</b> · ROI <b>{rec.roi != null ? `${rec.roi >= 0 ? '+' : ''}${(rec.roi * 100).toFixed(1)}%` : '—'}</b> · beat the close <b>{pct(rec.clv_pos)}</b> ({rec.n.toLocaleString()} graded)</> : 'No graded record yet.'}
-                </p>
                 {conviction.length > 0 && (
                     <>
                         <h3 className="lab-desk-h3">🎯 Conviction board — what we'd actually bet today</h3>
