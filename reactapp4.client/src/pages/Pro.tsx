@@ -68,8 +68,17 @@ export default function Pro() {
                         <p className="pro-consent">
                             By logging in you confirm you are 21+ and agree to the <a href="/terms">Terms</a> and
                             {' '}<a href="/privacy">Privacy Policy</a>. We receive your Discord ID, name and server roles — never your email or card.
+                            {' '}Once you are in, <Link to="/lab">open the Lab</Link> for your free lookups.
                         </p>
                     </>
+                )}
+                {claims && !claims.pro && (
+                    <p>
+                        <Link className="pro-button" to="/lab">Try the Lab free →</Link>
+                        <span className="pro-consent" style={{ display: 'block' }}>
+                            3 prop-tool lookups and 3 price checks today, the same tools and numbers as Pro. The stats tables and the Pro desk are Lab Pro.
+                        </span>
+                    </p>
                 )}
                 {claims && !claims.pro && (
                     WHOP_URL ? (
