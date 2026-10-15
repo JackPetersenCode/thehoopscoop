@@ -148,7 +148,7 @@ export default function StatsTable({ sport, meta }: { sport: Sport; meta: SportM
             {error && <div className="lab-error">{error}</div>}
             {locked && (
                 <ProLocked status={locked} title="The stats tables are for Lab Pro members"
-                    blurb="Every player, every season with box scores, every column of the box table: NBA box, advanced, four-factors, scoring, misc and lineups; MLB batting and pitching with splits; NHL skaters and goalies; NFL. Totals or per game, filterable by team, opponent and position, sortable on any column, with a season-by-season card and game log for every player.">
+                    blurb="Every player, every season with box scores since 2016: NBA box scores, MLB batting and pitching, NHL skaters and goalies, NFL. Totals or per game, filterable by team, opponent and position, sortable on any column, with a season-by-season card and game log for every player.">
                     <StatsPreview sport={sport} />
                 </ProLocked>
             )}

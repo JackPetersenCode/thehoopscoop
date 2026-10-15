@@ -13,7 +13,7 @@ const ERRORS: Record<string, string> = {
 
 const FEATURES = [
     ['Prop tool with the market\'s number', 'Hit rate for the season, the last 10 and the career, beside the fair probability from the sharp consensus and the best price across books.'],
-    ['The full stats explorer', 'NBA box, advanced, four-factors, scoring, misc and 2-5 man lineups; MLB batting and pitching with splits. Every season, filterable and sortable.'],
+    ['The full stats explorer', 'Every player, every season with box scores since 2016: NBA box scores, MLB batting and pitching, NHL skaters and goalies, NFL. Totals or per game, filterable by team, opponent and position, sortable on any column, with a season-by-season card and game log for every player.'],
     ['The scanner, every cycle', 'Every flagged +EV play at every book as it appears, with the fair probability, the play-to price and the category\'s own record. In #lab-pro and on the Pro desk here. The scanner, not picks.'],
     ['The full lists and the bots', 'Every best-price gap, every sharp move, the whole hit-rate sheet and the ranked board, on the Pro desk and in the Discord; unlimited /fair, /parlay and /log.'],
 ];
