@@ -10,7 +10,7 @@ export const PICKS_SITE = 'https://sportsbettinglab.bet';
 // Lab Pro is billed through Whop (decision of 2026-10-12; Discord Server Subscriptions bars
 // paid gambling advice). The checkout link goes here once the Whop product exists; until
 // then the page says subscriptions open soon rather than linking nowhere.
-export const WHOP_URL: string | null = null;
+export const WHOP_URL: string | null = 'https://whop.com/sportsbettinglab-bet/lab-pro-d6';   // the Lab Pro product on Whop (2026-10-16)
 
 export interface ProClaims {
     name?: string;

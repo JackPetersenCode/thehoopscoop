@@ -83,7 +83,7 @@ export default function Pro() {
                 {claims && !claims.pro && (
                     WHOP_URL ? (
                         <p>
-                            <a className="pro-button" href={WHOP_URL} target="_blank" rel="noopener">Subscribe to Lab Pro →</a>
+                            <a className="lab-cta" href={WHOP_URL} target="_blank" rel="noopener">Subscribe to Lab Pro →</a>
                             <span className="pro-consent" style={{ display: 'block' }}>
                                 Billed through Whop; it gives your Discord account the Lab Pro role within a minute. Then log in again here.
                                 {!claims.member && <> You need to be in the Discord first: <a href={DISCORD_INVITE}>join</a>.</>}
