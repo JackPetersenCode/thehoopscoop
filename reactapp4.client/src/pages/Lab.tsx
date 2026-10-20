@@ -6,6 +6,7 @@ import ProDesk from '../lab/ProDesk';
 import PropTool from '../lab/PropTool';
 import StatsTable from '../lab/StatsTable';
 import useBrandTheme, { BRAND_LOGO } from '../lab/useBrandTheme';
+import { DISCORD_INVITE, PICKS_SITE } from '../auth/ProAuth';
 
 // The Lab: one page, four sports, every season, three tools. Replaces the sport-specific
 // NBA and MLB pages as the front door; those stay reachable for anyone used to them.
@@ -71,7 +72,7 @@ export default function Lab() {
                     {usage?.metered && (mode === 'prop' || mode === 'check') && left != null && (
                         <span className={`lab-free-chip ${left === 0 ? 'none' : ''}`}>{left} free {POOL_LABEL[pool]}{left === 1 ? '' : 's'} left today · <Link to="/pro">Pro is unlimited</Link></span>
                     )}
-                    <Link to="/pro">account</Link> · <a href="https://sportsbettinglab.bet">free picks</a>
+                    <a href={PICKS_SITE}>free picks</a> · <Link to="/pro">Lab Pro</Link> · <a href={DISCORD_INVITE} target="_blank" rel="noopener">Discord</a> · <Link to="/pro">account</Link>
                 </div>
             </header>
 

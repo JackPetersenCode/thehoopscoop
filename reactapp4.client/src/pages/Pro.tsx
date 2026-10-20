@@ -40,6 +40,9 @@ export default function Pro() {
                     <img src={BRAND_LOGO} alt="The Sports Betting Lab" />
                 </a>
                 <h1>Lab <span>Pro</span></h1>
+                <nav className="pro-nav" aria-label="Site">
+                    <a href={PICKS_SITE}>Picks</a> · <Link to="/lab">The Lab</Link> · <a href={DISCORD_INVITE} target="_blank" rel="noopener">Discord</a>
+                </nav>
             </header>
             <p className="pro-lede">
                 Picks stay free forever at <a href={PICKS_SITE}>sportsbettinglab.bet</a> and in the Discord.
