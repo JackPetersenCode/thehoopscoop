@@ -264,3 +264,6 @@ body.brand-dark .layout-content { background: var(--sbl-bg); }
 .lab-pill-sharp { border-color: var(--sbl-gold); }
 .lab-pill-anchored { border-color: var(--sbl-lime); }
 .lab-pill-estimate { border-style: dashed; }
+
+/* In-app browsers (Instagram on Android) boost paragraph text to ~2x on pages without this rule (2026-10-20, Pro page). */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
