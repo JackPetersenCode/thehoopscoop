@@ -29,6 +29,14 @@
 }
 html:has(body.brand-dark), body.brand-dark { background-color: var(--sbl-bg) !important; color: var(--sbl-text); }
 body.brand-dark .layout-content { background: var(--sbl-bg); }
+/* The Vite template makes body a flex container (index.css). Desktop and phone Chrome
+   still give the root the full width, but Instagram's Android in-app browser laid the Pro
+   page out in the left half of the screen (2026-10-20). Brand pages use plain block flow. */
+body.brand-dark { display: block; }
+body.brand-dark #root, body.brand-dark .layout-container, body.brand-dark .layout-content,
+body.brand-dark .pro-page, body.brand-dark .lab-page { width: 100%; max-width: 100%; box-sizing: border-box; }
+body.brand-dark .pro-page { max-width: 900px; }
+body.brand-dark .lab-page { max-width: 1280px; }
 
 /* the brand header shared by the Lab and the Pro page */
 .sbl-brand { display: flex; align-items: center; gap: 12px; margin-right: auto; text-decoration: none; }
