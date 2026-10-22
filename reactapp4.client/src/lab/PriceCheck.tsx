@@ -147,7 +147,7 @@ function FairTab({ sport, meta }: { sport: Sport; meta: Meta }) {
                         <RungDetail player={ladder.player} stat={statLabel} line={ladder.typed.line} pOver={ladder.typed.p_over} pUnder={ladder.typed.p_under}
                                     bestOver={ladder.typed.best_over} bestUnder={ladder.typed.best_under} label={ladder.typed.label} source={ladder.typed.source} />
                     )}
-                    {!ladder.typed && ladder.note && <div className="lab-error">{ladder.note}</div>}
+                    {!ladder.typed && ladder.note && <div className={ladder.n_books === 0 ? 'lab-fine' : 'lab-error'}>{ladder.note}</div>}
                     {!ladder.typed && shown && (
                         <RungDetail player={ladder.player} stat={statLabel} line={shown.line} pOver={shown.fair_over} pUnder={shown.fair_under}
                                     bestOver={shown.best_over} bestUnder={shown.best_under} label={shown.label} />
@@ -184,7 +184,7 @@ function LegLines({ leg, onPick }: { leg: ParlayLegIn; onPick: (line: number) =>
     return (
         <select value={isNaN(leg.line) ? '' : leg.line} onChange={e => onPick(parseFloat(e.target.value))}>
             <option value="">pick a quoted line</option>
-            {lad.rungs.map(r => <option key={r.line} value={r.line}>{r.line}{r.main ? ' (main)' : ''} · o {pct(r.fair_over)} / u {pct(r.fair_under)} · {r.label === 'sharp' ? 'sharp' : r.label === 'anchored' ? 'anchored' : 'estimate'}</option>)}
+            {lad.rungs.map(r => <option key={r.line} value={r.line}>{r.line}{r.main ? ' (main)' : ''} · o {pct(r.fair_over)} / u {pct(r.fair_under)} · {r.label === 'sharp' ? 'sharp' : r.label === 'anchored' ? 'anchored' : 'estimate'}{r.pickem?.length ? ' · ' + r.pickem.map(p => BOOK[p.book] ?? p.book).join('/') : ''}{r.n_books === 0 ? ' · no sportsbook' : ''}</option>)}
         </select>
     );
 }

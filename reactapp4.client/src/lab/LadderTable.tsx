@@ -53,7 +53,11 @@ export default function LadderTable({ ladder, selected, onPick }: { ladder: Ladd
                             <td className="num">{pct(r.fair_under)}</td>
                             <EvCell p={r.fair_over} best={r.best_over} label={r.label} />
                             <EvCell p={r.fair_under} best={r.best_under} label={r.label} />
-                            <td className="lab-muted">{r.n_books || '—'}</td>
+                            <td className="lab-muted">{r.n_books || '—'}{r.pickem?.map(p => (
+                                <span key={p.book} className="lab-book" title="a pick'em quote: a leg on a multi-pick slip, not a single bet">
+                                    {' '}{BOOK[p.book] ?? p.book}{p.over_mult != null ? ` o×${p.over_mult}` : ''}{p.under_mult != null ? ` u×${p.under_mult}` : ''}
+                                </span>
+                            ))}</td>
                             <td><LabelTag label={r.label} /></td>
                         </tr>
                     ))}

@@ -64,15 +64,18 @@ export interface FairResult {
 // much to trust it: 'sharp' (the main line, the feed's own price), 'anchored' (a rung the
 // calibration has not condemned, from 2+ books), 'estimate' (a deep tail or thin rung).
 export type RungLabel = 'sharp' | 'anchored' | 'estimate';
+export interface PickemQuote { book: string; line: number; over_mult: number | null; under_mult: number | null }
 export interface Rung {
     line: number; p_over: number; p_cons: number | null; n_books: number; label: RungLabel; band: string;
     fair_over: number; fair_under: number; main: boolean;
     best_over: [number, string] | null; best_under: [number, string] | null;
+    pickem?: PickemQuote[];
 }
 export interface Ladder {
     sport: Sport; player: string; stat: string; main_line: number | null; sharp_main: number | null;
     game: { event_ref: string; home: string | null; away: string | null; commence_ts: string | null } | null;
     rungs: Rung[]; n_books: number; note?: string | null; free_left: number | null;
+    pickem?: PickemQuote[]; pickem_unpriced?: PickemQuote[];
 }
 export const LABEL_TEXT: Record<RungLabel, string> = { sharp: 'sharp', anchored: 'sharp-anchored', estimate: 'estimate' };
 export const LABEL_HELP: Record<RungLabel, string> = {
