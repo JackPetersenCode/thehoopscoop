@@ -16,6 +16,8 @@ const FEATURES = [
     ['The full stats explorer', 'Every player, every season with box scores since 2016: NBA box scores, MLB batting and pitching, NHL skaters and goalies, NFL. Totals or per game, filterable by team, opponent and position, sortable on any column, with a season-by-season card and game log for every player.'],
     ['The scanner, every cycle', 'Every flagged +EV play at every book as it appears, with the fair probability, the play-to price and the category\'s own record. In #lab-pro and on the Pro desk here. The scanner, not picks.'],
     ['The full lists and the bots', 'Every best-price gap, every sharp move, the whole hit-rate sheet and the ranked board, on the Pro desk and in the Discord; unlimited /fair, /parlay and /log.'],
+    ['Injury alerts', 'When an NBA rotation player is newly ruled out, #lab-pro gets one message: his teammates\' numbers this season in the games he played and the games he missed, beside where the pick\'em lines sit. The news with its context, not picks.'],
+    ['Price alerts', 'Name a prop and the price you want with /alert in the Discord; the bot messages you once when a sportsbook reaches it. Prices are checked a few times a day, not live.'],
 ];
 
 export default function Pro() {
