@@ -255,6 +255,12 @@ export function american(dec: number): string {
     return dec >= 2 ? `+${Math.round((dec - 1) * 100)}` : `-${Math.round(100 / (dec - 1))}`;
 }
 
+// The price a fair probability is worth, in American odds: 58% is -138, 41% is +144.
+// A probability at or beyond 0 or 1 has no price.
+export function fairOdds(p: number | null | undefined): string {
+    return p == null || !(p > 0 && p < 1) ? '—' : american(1 / p);
+}
+
 export const BOOK: Record<string, string> = { draftkings: 'DraftKings', fanduel: 'FanDuel', betmgm: 'BetMGM', caesars: 'Caesars', espnbet: 'theScore Bet', bovada: 'Bovada' };
 
 export function pct(x: number | null | undefined, dp = 0): string {

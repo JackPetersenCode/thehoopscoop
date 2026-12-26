@@ -1,4 +1,4 @@
-import { american, BOOK, LABEL_HELP, LABEL_TEXT, Ladder, pct, Rung, RungLabel } from './api';
+import { american, BOOK, fairOdds, LABEL_HELP, LABEL_TEXT, Ladder, pct, Rung, RungLabel } from './api';
 
 // The ladder: every line the books quote for a prop, the fair chance of each side, the
 // best price each side and how far it is from fair, and a label saying how much to trust
@@ -49,8 +49,8 @@ export default function LadderTable({ ladder, selected, onPick }: { ladder: Ladd
                     {ladder.rungs.map(r => (
                         <tr key={r.line} className={`${r.main ? 'lab-rung-main' : ''} ${selected === r.line ? 'lab-rung-on' : ''} ${onPick ? 'lab-rung-click' : ''}`} onClick={() => onPick?.(r)}>
                             <td><b>{r.line}</b>{r.main && <span className="lab-muted"> main</span>}</td>
-                            <td className="num">{pct(r.fair_over)}</td>
-                            <td className="num">{pct(r.fair_under)}</td>
+                            <td className="num" title="the fair chance, and the odds that chance is worth">{pct(r.fair_over)} <span className="lab-fair-odds">{fairOdds(r.fair_over)}</span></td>
+                            <td className="num" title="the fair chance, and the odds that chance is worth">{pct(r.fair_under)} <span className="lab-fair-odds">{fairOdds(r.fair_under)}</span></td>
                             <EvCell p={r.fair_over} best={r.best_over} label={r.label} />
                             <EvCell p={r.fair_under} best={r.best_under} label={r.label} />
                             <td className="lab-muted">{r.n_books || '—'}{r.pickem?.map(p => (

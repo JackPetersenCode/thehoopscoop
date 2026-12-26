@@ -264,6 +264,7 @@ body.brand-dark .lab-page { max-width: 1280px; }
 .lab-rung-on td { box-shadow: inset 3px 0 0 var(--sbl-lime); }
 .lab-book { font-size: 11px; color: var(--sbl-muted); margin-left: 4px; }
 .lab-ev { font-size: 11px; font-weight: 700; margin-left: 4px; }
+.lab-fair-odds { font-size: 12px; color: var(--sbl-muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
 .lab-tag { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; border-radius: 999px; padding: 2px 8px; border: 1px solid var(--sbl-border); color: var(--sbl-muted); cursor: help; }
 .lab-tag-sharp { border-color: var(--sbl-gold); color: var(--sbl-gold); }
 .lab-tag-anchored { border-color: var(--sbl-lime); color: var(--sbl-lime); }

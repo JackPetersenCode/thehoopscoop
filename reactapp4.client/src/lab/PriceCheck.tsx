@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-    american, BOOK, fetchLadder, fetchLog, fetchParlay, FairResult, isLimit, LabError, Ladder, LogResult,
+    american, BOOK, fairOdds, fetchLadder, fetchLog, fetchParlay, FairResult, isLimit, LabError, Ladder, LogResult,
     Meta, ParlayLegIn, ParlayResult, pct, PlayerHit, Rung, RungLabel, searchPlayers, Sport, SPORTS,
 } from './api';
 import LadderTable, { LabelTag, Legend, ev } from './LadderTable';
@@ -73,8 +73,8 @@ function RungDetail({ player, stat, line, pOver, pUnder, bestOver, bestUnder, la
         <div className="lab-check-result">
             <div className="lab-headline"><b>{player}</b> {stat} <b>{line}</b> {label && <LabelTag label={label} />}</div>
             <div className="lab-cards">
-                <div className="lab-card"><div className="lab-card-label">Fair over</div><div className="lab-card-value">{pct(pOver)}</div><div className="lab-card-sub">fair odds {american(1 / pOver)}</div></div>
-                <div className="lab-card"><div className="lab-card-label">Fair under</div><div className="lab-card-value">{pct(pUnder)}</div><div className="lab-card-sub">fair odds {american(1 / pUnder)}</div></div>
+                <div className="lab-card"><div className="lab-card-label">Fair over</div><div className="lab-card-value">{pct(pOver)}</div><div className="lab-card-sub">fair odds {fairOdds(pOver)}</div></div>
+                <div className="lab-card"><div className="lab-card-label">Fair under</div><div className="lab-card-value">{pct(pUnder)}</div><div className="lab-card-sub">fair odds {fairOdds(pUnder)}</div></div>
                 <div className="lab-card lab-market">
                     <div className="lab-card-label">Best prices</div>
                     <div className="lab-card-sub">
@@ -141,7 +141,7 @@ function FairTab({ sport, meta }: { sport: Sport; meta: Meta }) {
                 <>
                     <div className="lab-headline">
                         <b>{ladder.player}</b> {statLabel} <span className="lab-muted">· {matchup(ladder)}</span>
-                        {ladder.main_line != null && <span className="lab-muted"> · main line {ladder.main_line}{ladder.sharp_main != null ? ` (sharp: over ${pct(ladder.sharp_main)})` : ''}</span>}
+                        {ladder.main_line != null && <span className="lab-muted"> · main line {ladder.main_line}{ladder.sharp_main != null ? ` (sharp: over ${pct(ladder.sharp_main)}, ${fairOdds(ladder.sharp_main)})` : ''}</span>}
                     </div>
                     {ladder.typed && (
                         <RungDetail player={ladder.player} stat={statLabel} line={ladder.typed.line} pOver={ladder.typed.p_over} pUnder={ladder.typed.p_under}
@@ -255,7 +255,7 @@ function ParlayTab({ sport, meta }: { sport: Sport; meta: Meta }) {
                     <div className="lab-headline"><b>{result.legs!.length}-leg slip</b> — fair chance all hit: <b>{pct(result.joint!, 1)}</b> → fair payout <b>{result.fair_payout!.toFixed(1)}x</b> ({american(result.fair_payout!)})</div>
                     <ul className="lab-leg-list">
                         {result.legs!.map((l, i) => (
-                            <li key={i}>{l.sport.toUpperCase()} <b>{l.player}</b> {l.stat} {l.side} {l.line}: fair {pct(l.p)}{l.best ? ` · best ${american(l.best[0])} at ${BOOK[l.best[1]] ?? l.best[1]}` : ''}{l.source && !l.source.startsWith('sharp anchor') && !l.source.startsWith('consensus') ? <span className="lab-muted"> · {l.source.replace(', calibrated', '')}</span> : null}</li>
+                            <li key={i}>{l.sport.toUpperCase()} <b>{l.player}</b> {l.stat} {l.side} {l.line}: fair {pct(l.p)} ({fairOdds(l.p)}){l.best ? ` · best ${american(l.best[0])} at ${BOOK[l.best[1]] ?? l.best[1]}` : ''}{l.source && !l.source.startsWith('sharp anchor') && !l.source.startsWith('consensus') ? <span className="lab-muted"> · {l.source.replace(', calibrated', '')}</span> : null}</li>
                         ))}
                     </ul>
                     {result.best_product != null && <div>Best prices multiplied: <b>{result.best_product.toFixed(1)}x</b> {result.best_product > result.fair_payout! ? '— above fair' : '— below fair'}</div>}
